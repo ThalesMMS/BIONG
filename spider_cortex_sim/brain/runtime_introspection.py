@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from .runtime_shared import *
+from .runtime_shared import (
+    B_SERIES_POLICY_NAME, Dict, List, apply_priority_gating, apply_reflex_path, architecture_signature,
+    interface_registry, np,
+)
 
 
 class _BrainRuntimePart11Mixin:

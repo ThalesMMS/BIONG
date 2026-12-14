@@ -4,6 +4,7 @@ import csv
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from ..export import atomic_open
 from .utils import _coerce_optional_float
 
 
@@ -27,7 +28,7 @@ def _write_csv(path: Path, rows: Sequence[Mapping[str, object]], fieldnames: Seq
         rows (Sequence[Mapping[str, object]]): Iterable of mappings representing rows.
         fieldnames (Sequence[str]): Column names and order to include in the CSV.
     """
-    with path.open("w", encoding="utf-8", newline="") as fh:
+    with atomic_open(path, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(fieldnames))
         writer.writeheader()
         for row in rows:

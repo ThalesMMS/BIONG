@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from .learning_shared import *
+from .learning_shared import (
+    ACTION_TO_INDEX, BrainStep, Dict, OPTION_NAMES, OPTION_TO_INDEX, PHASE_LABELS, PHASE_TO_INDEX, np,
+)
 
 
 class _BrainLearningContinuationMixin:

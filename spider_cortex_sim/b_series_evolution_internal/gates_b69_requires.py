@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from .shared import *
-from .constants import *
+from .constants import B6_CORRIDOR_SCENARIO, B70_CORRIDOR_EXPLICIT_DECISIONS
+from .shared import Sequence, result_predator_contacts
 
 from .gates_b1_b6 import trace_uses_only_primitive_actions
 from .gates_b68_requires import b69_vestibular_orientation_corridor_gate_result

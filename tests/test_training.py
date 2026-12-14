@@ -193,10 +193,10 @@ class SpiderTrainingCoreTest(SpiderTrainingTestBase):
             Reset the simulation world to a deterministic scripted state suitable for reproducible tests.
             
             Parameters:
-            	seed (int | None): Optional random seed forwarded to the original reset to ensure reproducibility.
+                seed (int | None): Optional random seed forwarded to the original reset to ensure reproducibility.
             
             Returns:
-            	observation (dict): The world's initial observation after applying the scripted state.
+                observation (dict): The world's initial observation after applying the scripted state.
             """
             original_reset(seed=seed)
             sim.world.tick = 1
@@ -375,3 +375,14 @@ class SpiderTrainingCoreTest(SpiderTrainingTestBase):
         json.dumps(trace[0]["debug"]["action_center"])
         json.dumps(trace[0]["debug"]["arbitration"])
         json.dumps(motor_debug)
+
+
+class NonFiniteParameterTest(unittest.TestCase):
+    def test_training_episode_raises_on_non_finite_parameters(self) -> None:
+        sim = SpiderSimulation(seed=3, max_steps=5)
+        sim.brain.action_center.W1[0, 0] = np.nan
+        with self.assertRaisesRegex(
+            FloatingPointError,
+            r"Training diverged in episode 0: non-finite parameters in \['action_center'\]",
+        ):
+            sim.run_episode(0, training=True, sample=True)

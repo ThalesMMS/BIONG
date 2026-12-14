@@ -1,7 +1,12 @@
 from __future__ import annotations
 
-from .shared import *
-from .constants import *
+from .constants import (
+    B51_CORRIDOR_EXPLICIT_DECISIONS, B52_CORRIDOR_EXPLICIT_DECISIONS, B53_CORRIDOR_EXPLICIT_DECISIONS,
+    B54_CORRIDOR_EXPLICIT_DECISIONS, B55_CORRIDOR_EXPLICIT_DECISIONS, B56_CORRIDOR_EXPLICIT_DECISIONS,
+    B57_CORRIDOR_EXPLICIT_DECISIONS, B58_CORRIDOR_EXPLICIT_DECISIONS, B59_CORRIDOR_EXPLICIT_DECISIONS,
+    B60_CORRIDOR_EXPLICIT_DECISIONS, B6_CORRIDOR_SCENARIO,
+)
+from .shared import Sequence, result_predator_contacts
 
 from .gates_b1_b6 import (
     trace_uses_only_primitive_actions,

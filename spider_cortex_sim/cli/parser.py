@@ -67,6 +67,21 @@ def parse_module_reflex_scales(values: list[str] | None) -> dict[str, float]:
     return parsed
 
 
+def _bounded_int(minimum: int):
+    """Return an argparse type that parses an integer no smaller than ``minimum``."""
+
+    def parse(text: str) -> int:
+        try:
+            value = int(text)
+        except ValueError as exc:
+            raise argparse.ArgumentTypeError(f"invalid int value: {text!r}") from exc
+        if value < minimum:
+            raise argparse.ArgumentTypeError(f"must be >= {minimum}, got {value}")
+        return value
+
+    return parse
+
+
 def build_parser() -> argparse.ArgumentParser:
     """
     Builds and returns the command-line ArgumentParser configured for the SpiderSimulation CLI.
@@ -79,21 +94,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Online reward-based training for independent cortical modules in a simulated spider."
     )
-    parser.add_argument("--episodes", type=int, default=None, help="Number of training episodes.")
-    parser.add_argument("--eval-episodes", type=int, default=None, help="Number of greedy evaluation episodes.")
+    parser.add_argument("--episodes", type=_bounded_int(0), default=None, help="Number of training episodes.")
+    parser.add_argument("--eval-episodes", type=_bounded_int(0), default=None, help="Number of greedy evaluation episodes.")
     parser.add_argument(
         "--curriculum-profile",
         choices=list(CURRICULUM_PROFILE_NAMES),
         default="none",
         help="Optional curriculum profile for organizing training into reproducible phases.",
     )
-    parser.add_argument("--max-steps", type=int, default=None, help="Maximum number of steps per episode.")
-    parser.add_argument("--width", type=int, default=12, help="World width.")
-    parser.add_argument("--height", type=int, default=12, help="World height.")
+    parser.add_argument("--max-steps", type=_bounded_int(1), default=None, help="Maximum number of steps per episode.")
+    parser.add_argument("--width", type=_bounded_int(1), default=12, help="World width.")
+    parser.add_argument("--height", type=_bounded_int(1), default=12, help="World height.")
     parser.add_argument("--food-count", type=int, default=4, help="Number of active food sources.")
     parser.add_argument("--day-length", type=int, default=18, help="Day length in ticks.")
     parser.add_argument("--night-length", type=int, default=12, help="Night length in ticks.")
-    parser.add_argument("--seed", type=int, default=7, help="Primary seed.")
+    parser.add_argument("--seed", type=_bounded_int(0), default=7, help="Primary seed.")
     parser.add_argument(
         "--reward-profile",
         choices=sorted(REWARD_PROFILES.keys()),
@@ -266,7 +281,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--behavior-seeds",
         nargs="+",
-        type=int,
+        type=_bounded_int(0),
         default=None,
         help="Explicit seeds for reproducible behavioral comparisons.",
     )
@@ -392,7 +407,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--ablation-seeds",
         nargs="+",
-        type=int,
+        type=_bounded_int(0),
         default=None,
         help="Explicit seeds for the reproducible ablation suite.",
     )

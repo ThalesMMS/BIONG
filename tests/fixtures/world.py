@@ -126,12 +126,12 @@ class SpiderWorldTestBase(unittest.TestCase):
         Determine whether the goal cell can be reached from the start cell within the world's walkable area.
         
         Parameters:
-        	world (SpiderWorld): The world providing dimensions, walkability checks, and movement deltas.
-        	start (tuple[int, int]): Starting (x, y) coordinates.
-        	goal (tuple[int, int]): Target (x, y) coordinates.
+                world (SpiderWorld): The world providing dimensions, walkability checks, and movement deltas.
+                start (tuple[int, int]): Starting (x, y) coordinates.
+                goal (tuple[int, int]): Target (x, y) coordinates.
         
         Returns:
-        	`true` if the goal cell can be reached from start by traversing walkable cells, `false` otherwise.
+                `true` if the goal cell can be reached from start by traversing walkable cells, `false` otherwise.
         """
         queue = deque([start])
         seen = {start}

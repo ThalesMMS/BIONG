@@ -1,6 +1,12 @@
 from __future__ import annotations
 
-from ._catalog_shared import *
+from ._catalog_shared import (
+    B68_BASE_MOTOR_PACING_PARAMS, B68_GENETIC_MOTOR_PACING_H48_POLICY_NAME,
+    B68_OVEREXERTION_AWARE_RELEASE_H48_POLICY_NAME, B68_PROPRIOCEPTIVE_PACING_GATE_H48_POLICY_NAME,
+    B68_PROPRIOCEPTIVE_PACING_GATE_H56_POLICY_NAME, B68_STRIDE_RECOVERY_PACING_H48_POLICY_NAME,
+    BSeriesDiagnosticVariantSpec, b_series_diagnostic_variant, build_b_series_diagnostic_configs,
+)
+from ._config_model import BrainAblationConfig, Dict
 
 
 B68_DIAGNOSTIC_VARIANT_SPECS: tuple[BSeriesDiagnosticVariantSpec, ...] = (

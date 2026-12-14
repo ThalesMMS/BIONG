@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import (
+    ACTIONS, SpiderBrain, _brain_observation, _bridge_observation, _save_b77_olivary_error_source,
+    b_series_evolution_module, tempfile, unittest,
+)
 
 
 class BSeriesRuntimeTestPart4(unittest.TestCase):

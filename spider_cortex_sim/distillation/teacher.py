@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from copy import deepcopy
 from pathlib import Path
 from typing import TYPE_CHECKING, Dict, Tuple
@@ -17,6 +16,7 @@ def load_teacher_checkpoint(
     checkpoint_path: str | Path,
 ) -> Tuple["SpiderBrain", Dict[str, object]]:
     from ..agent import SpiderBrain
+    from ..brain.persistence import _read_checkpoint_metadata
 
     checkpoint_dir = Path(checkpoint_path)
     metadata_path = checkpoint_dir / "metadata.json"
@@ -25,7 +25,7 @@ def load_teacher_checkpoint(
             f"Teacher checkpoint metadata not found: {metadata_path}"
         )
 
-    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    metadata = _read_checkpoint_metadata(metadata_path)
     if metadata.get("architecture_version") != SpiderBrain.ARCHITECTURE_VERSION:
         raise ValueError(
             "Teacher checkpoint architecture version is incompatible with the "

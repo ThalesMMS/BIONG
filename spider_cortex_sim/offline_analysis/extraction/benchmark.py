@@ -49,21 +49,21 @@ def build_primary_benchmark(
     Selects a primary "no-reflex" scenario success benchmark from available ablation, summary, or scenario data.
     
     Parameters:
-    	summary (Mapping[str, object]): Parsed report summary (may contain evaluation blocks and fallbacks).
-    	scenario_success (Mapping[str, object]): Scenario-level success data and metadata, used as a final fallback.
-    	ablations (Mapping[str, object]): Ablation variants and metadata; preferred source for a no-reflex benchmark.
+        summary (Mapping[str, object]): Parsed report summary (may contain evaluation blocks and fallbacks).
+        scenario_success (Mapping[str, object]): Scenario-level success data and metadata, used as a final fallback.
+        ablations (Mapping[str, object]): Ablation variants and metadata; preferred source for a no-reflex benchmark.
     
     Returns:
-    	dict[str, object]: A payload describing the chosen primary benchmark with these keys:
-    		available (bool): True when a benchmark value was found.
-    		primary (bool): Always True for this payload.
-    		label (str): Human-friendly label for the metric (always "No-reflex scenario_success_rate").
-    		metric (str): Metric name ("scenario_success_rate").
-    		scenario_success_rate (float): The benchmark score (0.0 when unavailable).
-    		eval_reflex_scale (float|None): The eval reflex scale associated with the benchmark, or None when unknown.
-    		reference_variant (str): Reference ablation variant name when sourced from ablations, else empty string.
-    		source (str): Dot-path or descriptor indicating where the benchmark was sourced.
-    		interpretation (str): Brief guidance about how to interpret the metric.
+        dict[str, object]: A payload describing the chosen primary benchmark with these keys:
+                available (bool): True when a benchmark value was found.
+                primary (bool): Always True for this payload.
+                label (str): Human-friendly label for the metric (always "No-reflex scenario_success_rate").
+                metric (str): Metric name ("scenario_success_rate").
+                scenario_success_rate (float): The benchmark score (0.0 when unavailable).
+                eval_reflex_scale (float|None): The eval reflex scale associated with the benchmark, or None when unknown.
+                reference_variant (str): Reference ablation variant name when sourced from ablations, else empty string.
+                source (str): Dot-path or descriptor indicating where the benchmark was sourced.
+                interpretation (str): Brief guidance about how to interpret the metric.
     """
     metric_name = "scenario_success_rate"
     label = "No-reflex scenario_success_rate"

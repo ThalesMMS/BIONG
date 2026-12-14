@@ -384,7 +384,7 @@ class BuildMapTemplateRegistryTest(unittest.TestCase):
         self.assertIn("entrance_funnel", MAP_TEMPLATE_NAMES)
 
     def test_unknown_template_raises_value_error(self) -> None:
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, r"Unknown map template: 'nonexistent_map'"):
             build_map_template("nonexistent_map", width=12, height=12)
 
     def test_all_registered_templates_build_without_error(self) -> None:

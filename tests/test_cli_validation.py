@@ -133,3 +133,77 @@ class ArgumentErrorWithoutParserTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class CliRejectsInvalidSizesAndCountsTest(unittest.TestCase):
+    """Invalid sizes and counts exit with status 2 and a one-line message."""
+
+    def _run(self, argv: list[str]) -> str:
+        from spider_cortex_sim.cli import build_parser, run_cli
+
+        parser = build_parser()
+        stderr = io.StringIO()
+        with patch("sys.stderr", stderr), self.assertRaises(SystemExit) as ctx:
+            args = parser.parse_args(["--budget-profile", "smoke", *argv])
+            args._parser = parser
+            run_cli(args)
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertNotIn("Traceback", stderr.getvalue())
+        return stderr.getvalue()
+
+    def test_parser_rejects_out_of_range_counts_and_sizes(self) -> None:
+        cases = {
+            ("--width", "0"): "argument --width: must be >= 1, got 0",
+            ("--height", "-3"): "argument --height: must be >= 1, got -3",
+            ("--episodes", "-5"): "argument --episodes: must be >= 0, got -5",
+            ("--eval-episodes", "-1"): "argument --eval-episodes: must be >= 0, got -1",
+            ("--max-steps", "0"): "argument --max-steps: must be >= 1, got 0",
+            ("--width", "abc"): "argument --width: invalid int value: 'abc'",
+            ("--seed", "-1"): "argument --seed: must be >= 0, got -1",
+            ("--behavior-seeds", "3", "-2"): "argument --behavior-seeds: must be >= 0, got -2",
+            ("--ablation-seeds", "-5"): "argument --ablation-seeds: must be >= 0, got -5",
+        }
+        for argv, message in cases.items():
+            with self.subTest(argv=argv):
+                self.assertIn(message, self._run(list(argv)))
+
+    def test_map_too_small_for_template_is_an_argument_error(self) -> None:
+        self.assertIn(
+            "central_burrow: no deep shelter cells for width=12 height=1",
+            self._run(["--height", "1"]),
+        )
+        self.assertIn(
+            "side_burrow: no deep shelter cells for width=4 height=4",
+            self._run(["--map-template", "side_burrow", "--width", "4", "--height", "4"]),
+        )
+
+    def test_unspawnable_world_is_an_argument_error(self) -> None:
+        self.assertIn(
+            "Could not find a spawn cell satisfying predator spacing constraints "
+            "on a 3x3 'central_burrow' map.",
+            self._run(["--width", "3", "--height", "3"]),
+        )
+
+
+class CliLoadBrainErrorTest(unittest.TestCase):
+    def test_corrupted_checkpoint_is_an_argument_error(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        from spider_cortex_sim.agent import SpiderBrain
+        from spider_cortex_sim.cli import build_parser, run_cli
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            SpiderBrain(seed=1).save(tmpdir)
+            (Path(tmpdir) / "metadata.json").write_text("{", encoding="utf-8")
+            parser = build_parser()
+            args = parser.parse_args(
+                ["--budget-profile", "smoke", "--episodes", "0", "--eval-episodes", "0",
+                 "--load-brain", tmpdir]
+            )
+            args._parser = parser
+            stderr = io.StringIO()
+            with patch("sys.stderr", stderr), self.assertRaises(SystemExit) as ctx:
+                run_cli(args)
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("--load-brain: Checkpoint", stderr.getvalue())
+        self.assertIn("metadata.json is not valid JSON", stderr.getvalue())

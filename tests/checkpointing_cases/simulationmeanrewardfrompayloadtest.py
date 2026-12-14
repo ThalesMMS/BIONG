@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import mean_reward_from_behavior_payload, unittest
 
 
 class SimulationMeanRewardFromPayloadTest(unittest.TestCase):

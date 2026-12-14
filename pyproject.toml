@@ -1,0 +1,83 @@
+# Repository metadata and local development-tool configuration.
+#
+# This project is run from a source checkout (`$PYTHON_BIN -m spider_cortex_sim`),
+# not installed as a distribution, so no build backend is declared here.
+# Runtime dependencies stay in requirements.txt; developer-only tools are in
+# requirements-dev.txt. Exact benchmark-of-record environments are captured per
+# benchmark package in pip_freeze.txt and benchmark_manifest.json.
+
+[project]
+name = "spider-cortex-sim"
+version = "0.0.0.dev0"
+description = "Biologically-inspired simulated spider with a modular brain, predator pressure, and reproducible evaluation workflows."
+readme = "README.md"
+license = { file = "LICENSE" }
+# Minimum supported interpreter for the simulator, CLI, and test suite.
+# The selected developer interpreter is pinned separately in .python-version.
+requires-python = ">=3.10"
+
+# The experimental MaleCNS viewer writes self-contained HTML and loads
+# Plotly.js from a CDN. No extra Python extra is required.
+
+[tool.ruff]
+# Only tracked source trees are linted; artifacts hold experiment scripts.
+include = ["*.py"]
+extend-exclude = ["artifacts", "backups", "docs"]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+# Adopted incrementally: syntax errors, mixed tab/space indentation (E101),
+# plus the pyflakes checks that catch real runtime failures (invalid
+# literals/comparisons, misuse of control flow, undefined names) and the
+# star-import rules that keep those checks effective (F403/F405, with a
+# shrinking per-file allowlist below). No formatting rules are enabled.
+select = ["E9", "E101", "F403", "F405", "F63", "F7", "F82"]
+
+[tool.ruff.lint.per-file-ignores]
+# Star-import ratchet (F403/F405). `from x import *` hides undefined names from
+# the F82 checks, so new star imports are rejected. These files predate the
+# rule; the list may only shrink. When you touch one of them, replace the star
+# import with explicit imports and delete its line here.
+"spider_cortex_sim/ablation/__init__.py" = ["F403", "F405"]
+"spider_cortex_sim/ablation/_catalog_shared.py" = ["F403", "F405"]
+"spider_cortex_sim/ablation/catalog.py" = ["F403", "F405"]
+"spider_cortex_sim/ablation/config.py" = ["F403", "F405"]
+"spider_cortex_sim/ablation/predator_metrics.py" = ["F403", "F405"]
+"spider_cortex_sim/ablations.py" = ["F403", "F405"]
+"spider_cortex_sim/comparison_learning.py" = ["F403", "F405"]
+"spider_cortex_sim/interface_contracts/module_specs.py" = ["F403", "F405"]
+"spider_cortex_sim/interface_contracts/observations.py" = ["F403", "F405"]
+"spider_cortex_sim/interface_contracts/variants.py" = ["F403", "F405"]
+"spider_cortex_sim/interfaces.py" = ["F403", "F405"]
+"spider_cortex_sim/learning_comparison/distillation.py" = ["F403", "F405"]
+"spider_cortex_sim/nn_internal/affordance_geometry.py" = ["F403", "F405"]
+"spider_cortex_sim/nn_internal/affordance_position.py" = ["F403", "F405"]
+"spider_cortex_sim/nn_internal/motor.py" = ["F403", "F405"]
+"spider_cortex_sim/nn_internal/option_controller.py" = ["F403", "F405"]
+"spider_cortex_sim/nn_internal/proposal.py" = ["F403", "F405"]
+"spider_cortex_sim/nn_internal/recurrent_monolithic.py" = ["F403", "F405"]
+"spider_cortex_sim/offline_analysis/table_builders/aggregate_benchmark.py" = ["F403", "F405"]
+"spider_cortex_sim/offline_analysis/table_builders/claims.py" = ["F403", "F405"]
+"spider_cortex_sim/offline_analysis/table_builders/effect_sizes.py" = ["F403", "F405"]
+"spider_cortex_sim/offline_analysis/table_builders/reward_profiles.py" = ["F403", "F405"]
+"spider_cortex_sim/offline_analysis/tables.py" = ["F403", "F405"]
+"spider_cortex_sim/scenarios/behavior_scoring/conflicts.py" = ["F403", "F405"]
+"spider_cortex_sim/scenarios/behavior_scoring/rest_food.py" = ["F403", "F405"]
+"spider_cortex_sim/scenarios/scoring_behaviors.py" = ["F403", "F405"]
+"spider_cortex_sim/training_runtime/budget.py" = ["F403", "F405"]
+"spider_cortex_sim/training_runtime/checkpoint_selection.py" = ["F403", "F405"]
+"tests/b_series_cases/bseriesactionspacetest.py" = ["F403", "F405"]
+"tests/b_series_cases/bseriescheckpointtest_part2.py" = ["F403", "F405"]
+"tests/b_series_cases/bseriescheckpointtest_part4.py" = ["F403", "F405"]
+
+[tool.pytest.ini_options]
+# Optional local runner. unittest discovery (`-m unittest discover -s tests`)
+# remains the documented runner; pytest collects the same 6,5xx tests because
+# the B-series/ablation case partitions are imported through their facades and
+# do not match `test_*.py` themselves. See CONTRIBUTING.md "Running Tests".
+testpaths = ["tests"]
+markers = [
+    "slow: measured wall time above the fast-subset threshold (see tests/conftest.py)",
+    "benchmark: exercises benchmark-package or benchmark-of-record assembly; grouped by purpose, not duration",
+]

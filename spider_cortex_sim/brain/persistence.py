@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import copy
 import json
 import math
 import hashlib
+import os
+import zipfile
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import MappingProxyType
@@ -59,6 +62,53 @@ from ..world import ACTIONS
 from .types import BrainStep
 
 
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+
+def _read_checkpoint_metadata(meta_path: Path) -> Dict[str, object]:
+    """Read a checkpoint's metadata.json, naming the file if it is corrupted."""
+    try:
+        metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError(
+            f"Checkpoint {meta_path.parent} is corrupted: {meta_path.name} is not valid JSON ({exc})."
+        ) from exc
+    if not isinstance(metadata, dict):
+        raise ValueError(
+            f"Checkpoint {meta_path.parent} is corrupted: {meta_path.name} is not a JSON object."
+        )
+    return metadata
+
+
+def _read_npz(path: Path) -> Dict[str, np.ndarray]:
+    """Read every array of a checkpoint .npz file, naming the file if it is corrupted."""
+    try:
+        with np.load(path) as npz:
+            return {key: np.asarray(value) for key, value in npz.items()}
+    except (zipfile.BadZipFile, EOFError, OSError, ValueError) as exc:
+        raise ValueError(
+            f"Checkpoint {path.parent} is corrupted: {path.name} is not a valid .npz archive ({exc})."
+        ) from exc
+
+def _stage_npz(
+    staged: List[tuple[Path, Path]],
+    path: Path,
+    arrays: Dict[str, np.ndarray],
+) -> None:
+    tmp = path.with_name(f"{path.name}.tmp")
+    staged.append((tmp, path))
+    with tmp.open("wb") as fh:
+        np.savez(fh, **arrays)
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
 class BrainPersistenceMixin:
     def save(self, directory: str | Path) -> Path:
         """
@@ -73,13 +123,43 @@ class BrainPersistenceMixin:
         Parameters:
             directory (str | Path): Destination directory for saved files; created if it does not exist.
         
+        Every file is first written to a ``.tmp`` sibling and moved into place
+        only after all of them were written, ``metadata.json`` last, so an
+        interrupted save leaves the previous checkpoint intact. The metadata
+        records a SHA-256 digest of each weight file, which ``load()`` checks.
+
         Returns:
             Path: Path to the directory where files were written.
         """
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=True)
+        staged: List[tuple[Path, Path]] = []
+        try:
+            metadata = self._stage_checkpoint(directory, staged)
+            metadata["weight_sha256"] = {
+                final.name: _file_sha256(tmp) for tmp, final in staged
+            }
+            meta_path = directory / self._METADATA_FILE
+            meta_tmp = meta_path.with_name(f"{meta_path.name}.tmp")
+            meta_tmp.write_text(
+                json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+            staged.append((meta_tmp, meta_path))
+            for tmp, final in staged:
+                os.replace(tmp, final)
+        except BaseException:
+            for tmp, _ in staged:
+                tmp.unlink(missing_ok=True)
+            raise
+        return directory
+
+    def _stage_checkpoint(
+        self,
+        directory: Path,
+        staged: List[tuple[Path, Path]],
+    ) -> Dict[str, object]:
         architecture = self._architecture_signature()
-        interface_registry = self._interface_registry()
+        registry = self._interface_registry()
         architecture_fingerprint = str(architecture["fingerprint"])
         parameter_counts_by_network = self.count_parameters()
         total_trainable_parameters = int(sum(parameter_counts_by_network.values()))
@@ -87,7 +167,7 @@ class BrainPersistenceMixin:
         metadata: Dict[str, object] = {
             "architecture_version": self.ARCHITECTURE_VERSION,
             "architecture": architecture,
-            "interface_registry": interface_registry,
+            "interface_registry": registry,
             "architecture_fingerprint": architecture_fingerprint,
             "ablation_config": self.config.to_summary(),
             "operational_profile": self.operational_profile.to_summary(),
@@ -110,7 +190,7 @@ class BrainPersistenceMixin:
             bank_state = self.module_bank.state_dict()
             for name, sd in bank_state.items():
                 arrays = {k: v for k, v in sd.items() if isinstance(v, np.ndarray)}
-                np.savez(directory / f"{name}.npz", **arrays)
+                _stage_npz(staged, directory / f"{name}.npz", arrays)
                 metadata["modules"][name] = {
                     "type": "proposal",
                     "input_dim": sd["input_dim"],
@@ -121,7 +201,7 @@ class BrainPersistenceMixin:
         elif self.monolithic_policy is not None:
             mono_sd = self.monolithic_policy.state_dict()
             mono_arrays = {k: v for k, v in mono_sd.items() if isinstance(v, np.ndarray)}
-            np.savez(directory / f"{self.MONOLITHIC_POLICY_NAME}.npz", **mono_arrays)
+            _stage_npz(staged, directory / f"{self.MONOLITHIC_POLICY_NAME}.npz", mono_arrays)
             metadata["modules"][self.MONOLITHIC_POLICY_NAME] = {
                 "type": "proposal",
                 "input_dim": mono_sd["input_dim"],
@@ -134,7 +214,7 @@ class BrainPersistenceMixin:
         elif self.true_monolithic_policy is not None:
             mono_sd = self.true_monolithic_policy.state_dict()
             mono_arrays = {k: v for k, v in mono_sd.items() if isinstance(v, np.ndarray)}
-            np.savez(directory / f"{self.TRUE_MONOLITHIC_POLICY_NAME}.npz", **mono_arrays)
+            _stage_npz(staged, directory / f"{self.TRUE_MONOLITHIC_POLICY_NAME}.npz", mono_arrays)
             module_metadata = {
                 "type": "direct_policy",
                 "input_dim": mono_sd["input_dim"],
@@ -615,7 +695,7 @@ class BrainPersistenceMixin:
         elif getattr(self, "b_series_policy", None) is not None:
             b_sd = self.b_series_policy.state_dict()
             b_arrays = {k: v for k, v in b_sd.items() if isinstance(v, np.ndarray)}
-            np.savez(directory / f"{B_SERIES_POLICY_NAME}.npz", **b_arrays)
+            _stage_npz(staged, directory / f"{B_SERIES_POLICY_NAME}.npz", b_arrays)
             metadata["modules"][B_SERIES_POLICY_NAME] = {
                 "type": "b_series_policy",
                 "input_dim": b_sd["input_dim"],
@@ -635,7 +715,7 @@ class BrainPersistenceMixin:
                 k: (v if isinstance(v, np.ndarray) else np.asarray(v))
                 for k, v in arbitration_sd.items()
             }
-            np.savez(directory / f"{self.ARBITRATION_NETWORK_NAME}.npz", **arbitration_arrays)
+            _stage_npz(staged, directory / f"{self.ARBITRATION_NETWORK_NAME}.npz", arbitration_arrays)
             metadata["modules"][self.ARBITRATION_NETWORK_NAME] = {
                 "type": "arbitration",
                 "input_dim": arbitration_sd["input_dim"],
@@ -650,7 +730,7 @@ class BrainPersistenceMixin:
         if self.action_center is not None:
             action_sd = self.action_center.state_dict()
             action_arrays = {k: v for k, v in action_sd.items() if isinstance(v, np.ndarray)}
-            np.savez(directory / "action_center.npz", **action_arrays)
+            _stage_npz(staged, directory / "action_center.npz", action_arrays)
             metadata["modules"]["action_center"] = {
                 "type": "action",
                 "input_dim": action_sd["input_dim"],
@@ -662,7 +742,7 @@ class BrainPersistenceMixin:
         if self.motor_cortex is not None:
             motor_sd = self.motor_cortex.state_dict()
             motor_arrays = {k: v for k, v in motor_sd.items() if isinstance(v, np.ndarray)}
-            np.savez(directory / "motor_cortex.npz", **motor_arrays)
+            _stage_npz(staged, directory / "motor_cortex.npz", motor_arrays)
             metadata["modules"]["motor_cortex"] = {
                 "type": "motor",
                 "input_dim": motor_sd["input_dim"],
@@ -671,10 +751,13 @@ class BrainPersistenceMixin:
                 "parameter_count": int(parameter_counts_by_network.get("motor_cortex", 0)),
             }
 
-        (directory / self._METADATA_FILE).write_text(
-            json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
-        return directory
+        experimental_policy = getattr(self, "_experimental_connectome_policy", None)
+        if experimental_policy is not None:
+            readout = directory / "malecns_readout.npz"
+            tmp = experimental_policy.save(readout.with_name(f".{readout.name}.tmp.npz"))
+            staged.append((tmp, readout))
+            metadata["malecns_readout"] = readout.name
+        return metadata
 
     def load(
         self,
@@ -684,25 +767,63 @@ class BrainPersistenceMixin:
     ) -> List[str]:
         """
         Load saved network weights into this brain and validate the save's metadata for compatibility.
-        
+
+        The load is all-or-nothing: if any step raises, every network is
+        restored to the state it had before the call.
+
         Parameters:
             directory (str | Path): Path to a directory containing metadata.json and per-module `.npz` weight files.
             modules (Sequence[str] | None): Optional subset of module names to load; when `None`, load all modules listed in the metadata.
-        
+
         Returns:
             List[str]: Names of modules whose weights were loaded.
-        
+
         Raises:
             FileNotFoundError: If metadata.json or any required `.npz` weight file is missing.
             ValueError: If the saved architecture signature, ablation configuration, or operational profile does not match this brain's configuration.
             KeyError: If a requested module is not present in the save, or if monolithic weights are required but missing.
         """
+        snapshots = [(net, copy.deepcopy(vars(net))) for net in self._loadable_networks()]
+        try:
+            return self._load_networks(directory, modules=modules)
+        except BaseException:
+            for net, state in snapshots:
+                net_state = vars(net)
+                net_state.clear()
+                net_state.update(state)
+            raise
+
+    def _loadable_networks(self) -> List[object]:
+        networks: List[object] = []
+        module_bank = getattr(self, "module_bank", None)
+        if module_bank is not None:
+            networks.extend(module_bank.modules.values())
+        for attr in (
+            "monolithic_policy",
+            "true_monolithic_policy",
+            "b_series_policy",
+            "arbitration_network",
+            "action_center",
+            "motor_cortex",
+        ):
+            net = getattr(self, attr, None)
+            if net is not None:
+                networks.append(net)
+        return networks
+
+    def _load_networks(
+        self,
+        directory: str | Path,
+        *,
+        modules: Sequence[str] | None = None,
+    ) -> List[str]:
         directory = Path(directory)
         meta_path = directory / self._METADATA_FILE
         if not meta_path.exists():
             raise FileNotFoundError(f"Metadata file not found: {meta_path}")
 
-        metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+        metadata = _read_checkpoint_metadata(meta_path)
+        weight_sha256 = metadata.get("weight_sha256")
         saved_architecture_version = metadata.get("architecture_version")
         if saved_architecture_version != self.ARCHITECTURE_VERSION:
             raise ValueError(
@@ -787,9 +908,15 @@ class BrainPersistenceMixin:
             if not npz_path.exists():
                 raise FileNotFoundError(f"Weight file not found: {npz_path}")
 
+            if isinstance(weight_sha256, dict) and (
+                weight_sha256.get(npz_path.name) != _file_sha256(npz_path)
+            ):
+                raise ValueError(
+                    f"Weight file {npz_path} does not match the SHA-256 recorded in "
+                    f"{self._METADATA_FILE}; the checkpoint may be partially written."
+                )
             mod_meta = saved_modules[name]
-            with np.load(npz_path) as npz:
-                arrays = dict(npz)
+            arrays = _read_npz(npz_path)
 
             if mod_meta["type"] == "action":
                 if self.action_center is None:
@@ -1218,6 +1345,10 @@ class BrainPersistenceMixin:
                 direct_state.pop("b2_action_backbone", None)
             self.true_monolithic_policy.load_state_dict(direct_state)
 
+        experimental_policy = getattr(self, "_experimental_connectome_policy", None)
+        if experimental_policy is not None and metadata.get("malecns_readout") and modules is None:
+            experimental_policy.load(directory / "malecns_readout.npz")
+            loaded.append(experimental_policy.name)
         return loaded
 
     def load_b_series_transfer(
@@ -1235,7 +1366,7 @@ class BrainPersistenceMixin:
         meta_path = directory / self._METADATA_FILE
         if not meta_path.exists():
             raise FileNotFoundError(f"Metadata file not found: {meta_path}")
-        metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+        metadata = _read_checkpoint_metadata(meta_path)
         modules = metadata.get("modules", {})
         if not isinstance(modules, dict) or B_SERIES_POLICY_NAME not in modules:
             raise KeyError(
@@ -1245,8 +1376,7 @@ class BrainPersistenceMixin:
         if not source_path.exists():
             raise FileNotFoundError(f"B-series transfer weights not found: {source_path}")
 
-        with np.load(source_path) as npz:
-            source_arrays = {key: np.asarray(value) for key, value in npz.items()}
+        source_arrays = _read_npz(source_path)
         target_state = self.b_series_policy.state_dict()
         transferred_state = dict(target_state)
         total_target_params = 0

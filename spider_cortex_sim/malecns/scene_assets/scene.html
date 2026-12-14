@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIONG · Ecologia 3D · MaleCNS</title>
+<style>__CSS__</style>
+<script src="__THREE_CDN__"></script><script src="__ORBIT_CDN__"></script>
+</head>
+<body>
+<header class="topbar"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7v18M7 7l18 18M25 7L7 25M3 16h26"/><circle cx="16" cy="16" r="6"/></svg>BIONG</div><h1>Ecologia 3D</h1><span class="brain-tag">MaleCNS</span>__COMPARE_LINK__<div id="connection" class="connection">Carregando cena</div></header>
+<div class="workspace">
+<main class="stage">
+<div class="scene-head"><div><span class="overline">AMBIENTE</span><strong>Toca central</strong><span id="phase">Dia</span></div><div class="camera-tools" role="group" aria-label="Câmera"><button id="orbit">Orbitar</button><button id="follow" class="active">Seguir aranha</button><button id="top">Topo</button></div></div>
+<canvas id="view" aria-label="Mundo 3D da aranha, alimento, abrigo e predadores"></canvas><div id="scene-error" class="scene-error" hidden></div>
+<div class="scene-caption"><span><i class="dot mint"></i>Aranha</span><span><i class="dot amber"></i>Alimento</span><span><i class="dot red"></i>Predador</span><span class="orbit-hint">Arraste para girar · Role para aproximar</span></div>
+<div class="transport"><button id="play" class="primary" aria-label="Iniciar simulação">Iniciar</button><button id="step">Um passo</button><button id="reset" title="Reinicia o mundo e preserva o aprendizado">Novo episódio</button><span id="ticklabel" class="mono">Passo 0</span><input id="slider" aria-label="Passo da gravação" type="range" min="0" max="0" value="0"><label class="speed-label">Velocidade<select id="speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option><option value="30">30×</option></select></label></div>
+</main>
+<aside class="inspector" aria-label="Dashboard da aranha">
+<nav class="tabs" aria-label="Painéis"><button data-tab="state" class="active" aria-selected="true">Estado</button><button data-tab="brain" aria-selected="false">Cérebro</button><button data-tab="settings" aria-selected="false">Ajustes</button></nav>
+<div class="panel" id="panel-state">
+<section><div class="section-title"><h2>Organismo</h2><span id="alive" class="tag">Viva</span></div><div class="action-line"><strong id="action">Observando</strong><span id="position" class="mono"></span></div><p class="muted" id="winning">Leitura neuronal MaleCNS</p><div id="phys"></div></section>
+<section><div class="section-title"><h2>Sobrevivência</h2><span id="episode" class="muted">Episódio 1</span></div><div class="stats-grid" id="survival"></div><div id="signals"></div><canvas id="history" class="chart" width="640" height="160" aria-label="Histórico de saúde, fome, fadiga e sono"></canvas><div class="chart-key"><span class="mint-text">Saúde</span><span class="amber-text">Fome</span><span class="blue-text">Fadiga</span><span class="purple-text">Sono</span></div></section>
+<section><h2>Percepção e memória</h2><div id="perception"></div><div id="memories"></div></section>
+<section><h2>Recompensa</h2><div id="rewards"></div><canvas id="reward-history" class="chart mini-chart" width="640" height="100" aria-label="Histórico de recompensa por passo, com referência em zero"></canvas><p id="reward-range" class="muted"></p></section>
+<section><h2>Predadores e abrigo</h2><div id="predator"></div><details><summary>Alvos do lagarto</summary><div id="predator-targets"></div></details><details><summary>Métricas do episódio</summary><div id="metrics"></div></details></section>
+<section><h2>Últimos episódios</h2><div id="episode-averages"></div><details><summary>Ver os 8 episódios mais recentes</summary><div id="episodes"></div></details></section><section><h2>Eventos</h2><div id="events"></div></section>
+</div>
+<div class="panel" id="panel-brain" hidden>
+<section><div class="section-title"><h2>Cérebro MaleCNS</h2><span class="tag">Experimental</span></div><p id="provenance" class="provenance"></p><div id="brain-stats" class="stats-grid"></div><canvas id="neural-chart" class="chart" width="640" height="220" aria-label="Atividade dos neurônios MaleCNS"></canvas><p class="muted">Atividade do subgrafo retido. O acoplamento à aranha é modelado.</p></section>
+<section><h2>Aprendizagem</h2><div id="learning"></div></section><section><h2>Distribuição das ações</h2><div id="actions"></div></section><section><h2>Neurônios mais ativos</h2><table><thead><tr><th>Tipo / corpo</th><th>Atividade</th></tr></thead><tbody id="neural"></tbody></table></section><section><h2>Estímulos sensoriais</h2><div id="channels"></div></section>
+<section><details><summary>Origem dos dados</summary><p id="source" class="muted break-word"></p><a href="https://male-cns.janelia.org/download/" target="_blank" rel="noreferrer">Dataset MaleCNS · Janelia</a><p class="muted">Esta execução não é uma validação de sobrevivência canônica.</p></details></section>
+</div>
+<div class="panel" id="panel-settings" hidden>
+<section><h2>Aprendizagem local</h2><p class="muted">A atividade do MaleCNS alimenta a escolha de ações. O treino ajusta a leitura dessa atividade com as recompensas do ambiente.</p><label class="toggle">Aprender a cada passo<input id="training" type="checkbox" checked></label><label class="toggle">Explorar ações<input id="sample" type="checkbox"></label><label class="field">Taxa de aprendizagem<input id="learning-rate" type="number" min="0.0001" max="0.2" step="0.001" value="0.01"></label><button id="apply-learning" class="wide">Aplicar aprendizagem</button><div class="button-pair"><button id="train" class="primary">Treinar 10 episódios</button><button id="stop-training" disabled>Interromper lote</button></div><p id="training-progress" class="muted" role="status">O treino preserva os pesos entre episódios.</p></section>
+<section><h2>Ambiente</h2><p class="muted">Aplicar reinicia o episódio e preserva o cérebro.</p><label class="field">Limite de passos<input id="max-steps" type="number" min="10" max="5000" step="10" value="600"></label><label class="field">Alimentos<input id="food-count" type="number" min="1" max="20" value="4"></label><div class="button-pair"><label class="field">Duração do dia<input id="day-length" type="number" min="1" max="1000" value="70"></label><label class="field">Duração da noite<input id="night-length" type="number" min="1" max="1000" value="45"></label></div><button id="apply-world" class="wide">Aplicar ambiente</button></section>
+<section><h2>Cérebro salvo</h2><div class="button-pair"><button id="save">Salvar cérebro</button><button id="load">Carregar cérebro</button></div><p id="checkpoint" class="muted break-word"></p></section>
+<section><h2>Visualização</h2><label class="toggle">Trilha da aranha<input id="show-trail" type="checkbox" checked></label><label class="toggle">Sinais de percepção<input id="show-senses" type="checkbox"></label><label class="toggle">Grade do terreno<input id="show-grid" type="checkbox"></label><label class="toggle">Cobertura do abrigo<input id="show-roof" type="checkbox" checked></label><label class="toggle">Sombras<input id="show-shadows" type="checkbox" checked></label><label class="field">Exposição<input id="exposure" type="range" min="0.5" max="2" step="0.05" value="0.95"></label></section>
+<section id="offline-note" hidden><h2>Gravação</h2><p class="muted">Para treinar e alterar o ambiente, abra o modo local ao vivo:</p><code>python -m spider_cortex_sim.malecns.scene3d --serve --open</code></section>
+</div>
+</aside></div><footer><span id="status" role="status">Preparando o ambiente</span><span>MaleCNS · BIONG</span></footer>
+<script>const DATA = __DATA__;</script><script>__WORLD_JS__</script><script>__UI_JS__</script>
+</body></html>

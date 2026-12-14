@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import asdict
-from typing import Dict, Iterable, List, Sequence, Tuple
+from typing import TYPE_CHECKING, Dict, Iterable, List, Sequence, Tuple
 
 import numpy as np
 
@@ -45,6 +45,9 @@ from .predator import (
 from .operational_profiles import OperationalProfile, runtime_operational_profile
 from .reward import REWARD_COMPONENT_NAMES, REWARD_PROFILES
 from .world_types import SpiderState, TickContext, TickSnapshot
+
+if TYPE_CHECKING:
+    from .world import SpiderWorld
 
 """World state, geometry, and query helpers for the spider simulation.
 

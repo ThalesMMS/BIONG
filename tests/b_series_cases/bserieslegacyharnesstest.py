@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import B_SEMANTIC_ACTIONS, LegacyB0Simulation, unittest
 
 
 class BSeriesLegacyHarnessTest(unittest.TestCase):

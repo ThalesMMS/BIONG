@@ -1,6 +1,15 @@
 from __future__ import annotations
 
-from .runtime_shared import *
+from .runtime_shared import (
+    B1_THREAT_GUARD_SELECTION_SOURCE, B2_TEMPORAL_THREAT_SELECTION_SOURCE, B3_CONTACT_MEMORY_SELECTION_SOURCE,
+    B3_CONTACT_MEMORY_STRICT_H48_POLICY_NAME, B3_RECURRENT_GUARD_SELECTION_SOURCE,
+    B4_GENETIC_RECOVERY_H48_POLICY_NAME, B4_GENETIC_RECOVERY_SELECTION_SOURCE, B4_RECOVERY_BALANCE_SELECTION_SOURCE,
+    B5_GENETIC_HOMEOSTASIS_H48_POLICY_NAME, B5_GENETIC_HOMEOSTASIS_SELECTION_SOURCE,
+    B5_HOMEOSTATIC_ARBITER_SELECTION_SOURCE, B6_FUSED_RISK_RECURRENT_H48_POLICY_NAME,
+    B6_GENETIC_RECURRENT_MEMORY_H48_POLICY_NAME, B6_RECURRENT_CONTEXT_H48_POLICY_NAME,
+    B6_RECURRENT_CONTEXT_H56_POLICY_NAME, B6_RECURRENT_CORRIDOR_GUARD_H48_POLICY_NAME,
+    B6_RECURRENT_THREAT_HOMEOSTASIS_H48_POLICY_NAME, B_CURRENT_BRIDGE_SELECTION_SOURCE, Dict, MappingProxyType, np,
+)
 
 
 class _BrainRuntimePart1Mixin:
@@ -39,7 +48,6 @@ class _BrainRuntimePart1Mixin:
         night = self._b_series_float(sleep_obs, "night") > 0.5 or bool(
             meta.get("night", False)
         )
-        shelter_role = str(meta.get("shelter_role", "outside"))
         shelter_role_level = max(
             self._b_series_float(sleep_obs, "shelter_role_level"),
             self._b_series_float(meta, "shelter_role_level"),
@@ -457,7 +465,6 @@ class _BrainRuntimePart1Mixin:
             self._b_series_float(predator_trace, "freshness"),
             self._b_series_float(predator_trace, "certainty"),
         )
-        temporal_threat = float(trace_metrics.get("b_temporal_threat_pressure", 0.0))
         previous_hunger = getattr(self, "_b3_last_hunger", None)
         hunger_drop = (
             max(0.0, float(previous_hunger) - float(hunger))

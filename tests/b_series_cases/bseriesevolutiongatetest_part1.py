@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import b4_canonical_multi_gate_result, unittest
 from .bseriesevolutiongatetest_helpers import BSeriesEvolutionGateTestHelpers
 
 

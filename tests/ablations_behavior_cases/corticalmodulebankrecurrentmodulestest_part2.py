@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import (
+    ACTION_TO_INDEX, AFFORDANCE_SHELTER_POSITION_NAMES, BrainAblationConfig, LOCOMOTION_ACTIONS, OPTION_NAMES,
+    RecurrentOptionAffordancePositionFeedbackTrueMonolithicNetwork, SpiderBrain, _build_observation, np, unittest,
+)
 from .corticalmodulebankrecurrentmodulestest_helpers import CorticalModuleBankRecurrentModulesTestHelpers
 
 

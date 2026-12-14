@@ -294,18 +294,18 @@ def shaping_dependent_behaviors(
     Identify scenarios where non-minimal reward profiles exceed the minimal (austere) profile's scenario success rate by more than configured limits.
     
     Parameters:
-    	profile_payloads (Dict[str, object]): Mapping of profile names to their comparison payloads.
-    	minimal_profile (str | None): Name of the minimal (austere) profile to compare against.
+        profile_payloads (Dict[str, object]): Mapping of profile names to their comparison payloads.
+        minimal_profile (str | None): Name of the minimal (austere) profile to compare against.
     
     Returns:
-    	list[Dict[str, object]]: A list of records for each detected excess, where each record contains:
-    		- "scenario": scenario identifier (str)
-    		- "profile": profile name that exceeds the limit (str)
-    		- "comparison": comparison key of the form "{profile}_minus_austere" (str)
-    		- "success_rate_delta": profile success rate minus austere success rate (rounded float)
-    		- "limit": configured maximum allowed delta for that comparison (rounded float)
-    		- "profile_success_rate": profile's scenario success rate (rounded float)
-    		- "austere_success_rate": austere profile's scenario success rate (rounded float)
+        list[Dict[str, object]]: A list of records for each detected excess, where each record contains:
+                - "scenario": scenario identifier (str)
+                - "profile": profile name that exceeds the limit (str)
+                - "comparison": comparison key of the form "{profile}_minus_austere" (str)
+                - "success_rate_delta": profile success rate minus austere success rate (rounded float)
+                - "limit": configured maximum allowed delta for that comparison (rounded float)
+                - "profile_success_rate": profile's scenario success rate (rounded float)
+                - "austere_success_rate": austere profile's scenario success rate (rounded float)
     """
     if minimal_profile is None:
         return []

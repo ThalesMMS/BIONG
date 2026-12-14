@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import LOCOMOTION_ACTIONS, MODULE_INTERFACE_BY_NAME, ModuleResult, np, unittest
 
 
 class ModuleResultNamedObservationTest(unittest.TestCase):

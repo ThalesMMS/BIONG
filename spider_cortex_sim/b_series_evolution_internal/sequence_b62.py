@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from .shared import *
-from .constants import *
+from .constants import B62_FIXED_EVOLUTION_ATTEMPTS, B_SERIES_EVOLUTION_ROOT
+from .shared import B62_GENETIC_DEFENSIVE_MODE_H48_POLICY_NAME, Path, ProcessPoolExecutor, as_completed, json
 
 from .requires_sequences_b1_b5 import (
     require_b61_amygdala_safety_value_checkpoint,

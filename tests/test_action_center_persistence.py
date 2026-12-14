@@ -189,3 +189,90 @@ class SpiderBrainSaveLoadArbitrationTest(unittest.TestCase):
         np.testing.assert_array_almost_equal(
             step1.action_center_logits, step2.action_center_logits, decimal=5
         )
+
+    def test_failed_load_leaves_all_networks_unchanged(self) -> None:
+        self._brain(seed=7).save(self._tmpdir)
+        # motor_cortex is loaded last, after arbitration and action_center.
+        motor_path = Path(self._tmpdir) / "motor_cortex.npz"
+        with np.load(motor_path) as npz:
+            arrays = dict(npz)
+        arrays["W1"] = np.zeros((1, 1))
+        np.savez(motor_path, **arrays)
+
+        brain = self._brain(seed=99)
+        obs = _blank_obs()
+        before = brain.act(obs, bus=None, sample=False)
+        with self.assertRaises(ValueError):
+            brain.load(self._tmpdir)
+        after = brain.act(obs, bus=None, sample=False)
+
+        np.testing.assert_array_equal(before.action_center_logits, after.action_center_logits)
+        np.testing.assert_array_equal(before.policy, after.policy)
+
+    def test_interrupted_save_keeps_previous_checkpoint(self) -> None:
+        self._brain(seed=7).save(self._tmpdir)
+        before = {
+            path.name: path.read_bytes() for path in Path(self._tmpdir).iterdir()
+        }
+        real_savez = np.savez
+        calls = {"n": 0}
+
+        def failing_savez(*args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] == 3:
+                raise OSError("disk full")
+            return real_savez(*args, **kwargs)
+
+        with patch("numpy.savez", side_effect=failing_savez):
+            with self.assertRaises(OSError):
+                self._brain(seed=99).save(self._tmpdir)
+
+        after = {path.name: path.read_bytes() for path in Path(self._tmpdir).iterdir()}
+        self.assertEqual(after, before)
+        self._brain(seed=1).load(self._tmpdir)
+
+    def test_save_records_weight_hashes(self) -> None:
+        self._brain().save(self._tmpdir)
+        metadata = json.loads((Path(self._tmpdir) / "metadata.json").read_text(encoding="utf-8"))
+        npz_names = sorted(path.name for path in Path(self._tmpdir).glob("*.npz"))
+        self.assertEqual(sorted(metadata["weight_sha256"]), npz_names)
+
+    def test_load_rejects_weight_file_not_matching_metadata(self) -> None:
+        other = Path(self._tmpdir) / "other"
+        self._brain(seed=7).save(self._tmpdir)
+        self._brain(seed=8).save(other)
+        (other / "action_center.npz").replace(Path(self._tmpdir) / "action_center.npz")
+        with self.assertRaisesRegex(ValueError, "does not match the SHA-256"):
+            self._brain(seed=99).load(self._tmpdir)
+
+    def test_load_accepts_checkpoint_without_weight_hashes(self) -> None:
+        brain = self._brain(seed=7)
+        brain.save(self._tmpdir)
+        meta_path = Path(self._tmpdir) / "metadata.json"
+        metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+        del metadata["weight_sha256"]
+        meta_path.write_text(json.dumps(metadata), encoding="utf-8")
+        self.assertIn("action_center", self._brain(seed=99).load(self._tmpdir))
+
+    def test_load_names_truncated_npz_in_legacy_checkpoint(self) -> None:
+        self._brain(seed=7).save(self._tmpdir)
+        meta_path = Path(self._tmpdir) / "metadata.json"
+        metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+        del metadata["weight_sha256"]
+        meta_path.write_text(json.dumps(metadata), encoding="utf-8")
+        npz_path = Path(self._tmpdir) / "action_center.npz"
+        npz_path.write_bytes(npz_path.read_bytes()[:100])
+        with self.assertRaisesRegex(
+            ValueError,
+            r"is corrupted: action_center\.npz is not a valid \.npz archive",
+        ):
+            self._brain(seed=99).load(self._tmpdir)
+
+    def test_load_names_invalid_metadata_json(self) -> None:
+        self._brain(seed=7).save(self._tmpdir)
+        (Path(self._tmpdir) / "metadata.json").write_text("{", encoding="utf-8")
+        with self.assertRaisesRegex(
+            ValueError,
+            r"is corrupted: metadata\.json is not valid JSON",
+        ):
+            self._brain(seed=99).load(self._tmpdir)

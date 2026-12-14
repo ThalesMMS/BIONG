@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import BrainAblationConfig, SpiderSimulation, resolve_ablation_configs, unittest
 
 
 class SpiderSimulationBrainConfigTest(unittest.TestCase):

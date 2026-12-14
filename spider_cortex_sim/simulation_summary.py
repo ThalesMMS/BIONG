@@ -111,15 +111,15 @@ class SimulationSummaryMixin:
         When `history` contains entries, returns an aggregated statistics dictionary computed from those episodes. When `history` is empty, returns a fully populated summary dictionary with zeroed numeric metrics, empty `episodes_detail`, and sensible defaults for role/state distributions (all zeros) and `dominant_predator_state` set to `"PATROL"`.
         
         Parameters:
-        	history (List[EpisodeStats]): List of per-episode statistics to aggregate.
+                history (List[EpisodeStats]): List of per-episode statistics to aggregate.
         
         Returns:
-        	Dict[str, object]: A dictionary of aggregated group statistics. Contains keys such as
-        	`episodes`, `mean_reward`, various `mean_*` metrics (food, sleep, predator contacts/escapes,
-        	night-role metrics, predator response metrics, distance deltas, survival_rate),
-        	`mean_reward_components` (per REWARD_COMPONENT_NAMES), `mean_predator_state_ticks`,
-        	`mean_predator_state_occupancy` (per PREDATOR_STATES), `mean_predator_mode_transitions`,
-        	`dominant_predator_state`, and `episodes_detail`.
+                Dict[str, object]: A dictionary of aggregated group statistics. Contains keys such as
+                `episodes`, `mean_reward`, various `mean_*` metrics (food, sleep, predator contacts/escapes,
+                night-role metrics, predator response metrics, distance deltas, survival_rate),
+                `mean_reward_components` (per REWARD_COMPONENT_NAMES), `mean_predator_state_ticks`,
+                `mean_predator_state_occupancy` (per PREDATOR_STATES), `mean_predator_mode_transitions`,
+                `dominant_predator_state`, and `episodes_detail`.
         """
         if history:
             return aggregate_episode_stats(history)

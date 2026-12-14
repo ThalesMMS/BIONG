@@ -2,7 +2,16 @@ from __future__ import annotations
 
 from spider_cortex_sim.bus import MessageBus
 
-from .shared import *
+from .shared import (
+    ACTION_TO_INDEX, AFFORDANCE_SHELTER_POSITION_NAMES, BrainAblationConfig, CorticalModuleBank, LOCOMOTION_ACTIONS,
+    MODULE_INTERFACES, OPTION_NAMES, RecurrentEventAttentionTrueMonolithicNetwork,
+    RecurrentOptionAffordanceFeedbackTrueMonolithicNetwork,
+    RecurrentOptionAffordanceGeometryFeedbackTrueMonolithicNetwork,
+    RecurrentOptionAffordancePositionFeedbackTrueMonolithicNetwork,
+    RecurrentOptionAffordanceTopologyFeedbackTrueMonolithicNetwork, RecurrentOptionAffordanceTrueMonolithicNetwork,
+    RecurrentOptionTrueMonolithicNetwork, RecurrentProposalNetwork, RecurrentTrueMonolithicNetwork, SpiderBrain,
+    SpiderSimulation, _build_observation, mock, np, unittest,
+)
 from .corticalmodulebankrecurrentmodulestest_helpers import CorticalModuleBankRecurrentModulesTestHelpers
 
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import CheckpointPenaltyMode, CheckpointSelectionConfig, build_checkpointing_summary, unittest
 
 
 class CheckpointSelectionConfigValidationTest(unittest.TestCase):

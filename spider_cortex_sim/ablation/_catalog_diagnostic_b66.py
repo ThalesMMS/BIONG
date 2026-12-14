@@ -1,6 +1,12 @@
 from __future__ import annotations
 
-from ._catalog_shared import *
+from ._catalog_shared import (
+    B66_BASE_IMMUNE_MALAISE_PARAMS, B66_DAMAGE_AWARE_FORAGE_RELEASE_H48_POLICY_NAME,
+    B66_GENETIC_IMMUNE_MALAISE_H48_POLICY_NAME, B66_IMMUNE_MALAISE_GATE_H48_POLICY_NAME,
+    B66_IMMUNE_MALAISE_GATE_H56_POLICY_NAME, B66_INFLAMMATORY_RECOVERY_HOLD_H48_POLICY_NAME,
+    BSeriesDiagnosticVariantSpec, b_series_diagnostic_variant, build_b_series_diagnostic_configs,
+)
+from ._config_model import BrainAblationConfig, Dict
 
 
 B66_DIAGNOSTIC_VARIANT_SPECS: tuple[BSeriesDiagnosticVariantSpec, ...] = (

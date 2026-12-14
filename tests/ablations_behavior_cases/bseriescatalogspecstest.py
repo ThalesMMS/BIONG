@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from typing import Dict
 
-from .shared import *
+from .shared import BrainAblationConfig, unittest
 
 from spider_cortex_sim.ablation._catalog_diagnostic_b0_b6 import (
     B0_B6_DIAGNOSTIC_VARIANT_SPECS,

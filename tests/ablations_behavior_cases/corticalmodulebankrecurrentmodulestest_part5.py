@@ -1,6 +1,14 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import (
+    ACTION_TO_INDEX, BrainAblationConfig, DIRECT_POLICY_LOCAL_AFFORDANCE_INPUT_DIM,
+    DIRECT_POLICY_LOCAL_GEODESIC_INPUT_DIM, DIRECT_POLICY_LOCAL_SPATIAL_INPUT_DIM,
+    DIRECT_POLICY_LOCAL_TRANSITION_INPUT_DIM, DIRECT_POLICY_LOCAL_TRANSITION_ROLLOUT_INPUT_DIM,
+    DIRECT_POLICY_TRANSITION_PREDICTION_FEATURE_DIM, DIRECT_POLICY_TRANSITION_ROLLOUT_PREDICTION_FEATURE_DIM,
+    LOCOMOTION_ACTIONS, MODULE_INTERFACES, OPTION_NAMES,
+    RecurrentOptionAffordancePositionFeedbackTrueMonolithicNetwork, SpiderBrain, SpiderSimulation, _build_observation,
+    mock, np, resolve_ablation_configs, unittest,
+)
 from .corticalmodulebankrecurrentmodulestest_helpers import CorticalModuleBankRecurrentModulesTestHelpers
 
 
@@ -923,10 +931,14 @@ class CorticalModuleBankRecurrentModulesTestPart5(CorticalModuleBankRecurrentMod
                 module_dropout=0.0,
             )[0],
         )
-        dataset = sim.collect_direct_policy_probe_frontier_teacher_distillation_rollout(
-            episodes=1,
-            episode_start=17,
-        )
+        with self.assertWarnsRegex(
+            RuntimeWarning,
+            "student brain is used as the teacher",
+        ):
+            dataset = sim.collect_direct_policy_probe_frontier_teacher_distillation_rollout(
+                episodes=1,
+                episode_start=17,
+            )
         self.assertGreater(len(dataset), 20)
         self.assertEqual(dataset.to_summary()["episode_ids"], [17, 18])
         self.assertEqual(

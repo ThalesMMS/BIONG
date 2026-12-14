@@ -433,10 +433,10 @@ def seed_level_dicts(rows: Sequence[SeedLevelResult]) -> list[Dict[str, object]]
     Each output dictionary is the serialized representation of the corresponding input result.
     
     Parameters:
-    	rows (Sequence[SeedLevelResult]): Sequence of seed-level result objects to convert.
+        rows (Sequence[SeedLevelResult]): Sequence of seed-level result objects to convert.
     
     Returns:
-    	list[Dict[str, object]]: A list of dictionaries representing each seed-level result.
+        list[Dict[str, object]]: A list of dictionaries representing each seed-level result.
     """
     return [row.to_dict() for row in rows]
 

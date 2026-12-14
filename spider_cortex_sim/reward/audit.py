@@ -325,20 +325,20 @@ def _roadmap_status_for_profile(profile: Mapping[str, float]) -> dict[str, dict[
     Summarizes configurable and hardcoded weight proxies and activity status for each shaping-reduction roadmap target.
     
     Parameters:
-    	profile (Mapping[str, float]): Mapping of profile configuration keys to numeric values used as weight inputs.
+        profile (Mapping[str, float]): Mapping of profile configuration keys to numeric values used as weight inputs.
     
     Returns:
-    	status_map (dict[str, dict[str, object]]): Mapping from roadmap target component name to a status dictionary containing:
-    		- current_disposition (str): the component's current shaping disposition from the roadmap.
-    		- target_disposition (str): the roadmap's target disposition for the component.
-    		- reduction_priority (int | float): roadmap-specified priority for reduction.
-    		- configured_weight_keys (list[str]): configured weight keys present in `profile`.
-    		- active_configured_weight_keys (list[str]): subset of configured keys whose proxy weight is greater than 0.0.
-    		- has_configurable_weight (bool): whether any configured weight keys exist for the component.
-    		- configured_weight_proxy (float): summed absolute proxy of configured weights (rounded to 6 decimals).
-    		- hardcoded_weight (float): absolute hardcoded weight from component metadata (rounded to 6 decimals).
-    		- total_weight_proxy (float): sum of configured_weight_proxy and hardcoded_weight (rounded to 6 decimals).
-    		- weight_status (str): one of "active_configurable", "hardcoded_only", or "zeroed" indicating the component's current weight activation state.
+        status_map (dict[str, dict[str, object]]): Mapping from roadmap target component name to a status dictionary containing:
+                - current_disposition (str): the component's current shaping disposition from the roadmap.
+                - target_disposition (str): the roadmap's target disposition for the component.
+                - reduction_priority (int | float): roadmap-specified priority for reduction.
+                - configured_weight_keys (list[str]): configured weight keys present in `profile`.
+                - active_configured_weight_keys (list[str]): subset of configured keys whose proxy weight is greater than 0.0.
+                - has_configurable_weight (bool): whether any configured weight keys exist for the component.
+                - configured_weight_proxy (float): summed absolute proxy of configured weights (rounded to 6 decimals).
+                - hardcoded_weight (float): absolute hardcoded weight from component metadata (rounded to 6 decimals).
+                - total_weight_proxy (float): sum of configured_weight_proxy and hardcoded_weight (rounded to 6 decimals).
+                - weight_status (str): one of "active_configurable", "hardcoded_only", or "zeroed" indicating the component's current weight activation state.
     """
     status: dict[str, dict[str, object]] = {}
     for component_name, roadmap_entry in sorted(SHAPING_REDUCTION_ROADMAP.items()):

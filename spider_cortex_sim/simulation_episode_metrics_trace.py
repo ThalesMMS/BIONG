@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .simulation_episode_shared import *
+from .simulation_episode_shared import ACTIONS, BrainStep, Dict, EpisodeStats, List, PROPOSAL_SOURCE_NAMES, np
 
 
 class _SimulationEpisodeMetricsTraceMixin:

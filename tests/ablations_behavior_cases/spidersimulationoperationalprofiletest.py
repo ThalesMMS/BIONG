@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import SpiderSimulation, _profile_with_updates, unittest
 
 
 class SpiderSimulationOperationalProfileTest(unittest.TestCase):

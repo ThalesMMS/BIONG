@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .runtime_shared import *
+from .runtime_shared import B65_ENTERIC_ASSIMILATION_SELECTION_SOURCE, Dict, np
 
 
 class _BrainRuntimePart8bMixin:
@@ -101,7 +101,6 @@ class _BrainRuntimePart8bMixin:
         )
         b64_decision = str(trace_payload.get("b64_decision", "preserve_b63"))
         b64_recovery_tone = float(trace_payload.get("b64_recovery_tone", 0.0) or 0.0)
-        b64_vagal_brake = float(trace_payload.get("b64_vagal_brake", 0.0) or 0.0)
         b64_post_escape_bias = float(
             trace_payload.get("b64_post_escape_bias", 0.0) or 0.0
         )
@@ -113,9 +112,6 @@ class _BrainRuntimePart8bMixin:
             or b64_post_escape_bias > 0.0
         ) else 0.0
         satiety_signal = max(0.0, 1.0 - hunger)
-        recovery_need = float(
-            np.clip((1.0 - health) * 0.34 + sleep_debt * 0.28 + b64_vagal_brake * 0.20, 0.0, 1.0)
-        )
 
         decay = float(params["b65_enteric_decay"])
         previous_tone = float(getattr(self, "_b65_enteric_tone", 0.0))

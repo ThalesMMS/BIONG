@@ -193,10 +193,10 @@ def evaluate_claim_test(
         Create a finalized skipped claim result for the current claim spec using the provided reason.
         
         Parameters:
-        	reason (str): Explanation for skipping the claim.
+                reason (str): Explanation for skipping the claim.
         
         Returns:
-        	Dict[str, object]: A claim result record with `status` set to "skipped", `passed` set to False, `reason` populated with the given text, and standardized empty or placeholder fields for comparison, delta, effect-size, and uncertainty.
+                Dict[str, object]: A claim result record with `status` set to "skipped", `passed` set to False, `reason` populated with the given text, and standardized empty or placeholder fields for comparison, delta, effect-size, and uncertainty.
         """
         return finish(claim_skip_result(spec, reason))
 

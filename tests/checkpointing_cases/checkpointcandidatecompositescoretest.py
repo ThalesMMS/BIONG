@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import CheckpointPenaltyMode, CheckpointSelectionConfig, checkpoint_candidate_composite_score, unittest
 
 
 class CheckpointCandidateCompositeScoreTest(unittest.TestCase):

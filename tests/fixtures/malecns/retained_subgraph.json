@@ -1,0 +1,39 @@
+{
+  "dataset": "male-cns:v1.0",
+  "adjacency_status": "engineered_fixture_edges",
+  "source": "Official MaleCNS bodyIds/types from Berg et al. 2025 supplemental dnan_cluster_function_20260509.csv. Edges are a tiny engineered fixture for unit tests, not recovered MaleCNS synapse weights.",
+  "citation": "Berg et al., 2025, https://doi.org/10.1101/2025.10.09.680999",
+  "mapping_status": "engineered_hypothesis",
+  "neurons": [
+    {"bodyId": 10001, "type": "DNp01", "function": "escape takeoff, electrical"},
+    {"bodyId": 10045, "type": "DNg100", "function": "walking"},
+    {"bodyId": 10068, "type": "DNp30", "function": "feeding/hunger"},
+    {"bodyId": 10342, "type": "DNc02", "function": "neuromodulatory"},
+    {"bodyId": 10360, "type": "DNa02", "function": "turning during forwards walking"},
+    {"bodyId": 10442, "type": "DNa01", "function": "turning during forwards walking"},
+    {"bodyId": 10763, "type": "MDN", "function": "backwards walking"},
+    {"bodyId": 10783, "type": "DNp09", "function": "defensive responses, forwards turning, halting"},
+    {"bodyId": 10805, "type": "DNb02", "function": "steering"},
+    {"bodyId": 10888, "type": "DNb06", "function": "steering"},
+    {"bodyId": 10975, "type": "DNa03", "function": "steering"},
+    {"bodyId": 11314, "type": "DNae003", "function": "steering"},
+    {"bodyId": 11369, "type": "DNc01", "function": "neuromodulatory"},
+    {"bodyId": 11374, "type": "DNg60", "function": "halting"},
+    {"bodyId": 11796, "type": "AN10B005", "function": "rest (leg proprioceptive)"},
+    {"bodyId": 11872, "type": "DNp22", "function": "ocellar"},
+    {"bodyId": 14502, "type": "ANXXX098", "function": "puff-responsive (leg tactile)"}
+  ],
+  "edges": [
+    {"pre": 10068, "post": 10045, "weight": 1.2},
+    {"pre": 11369, "post": 10045, "weight": 0.8},
+    {"pre": 11369, "post": 10360, "weight": 0.6},
+    {"pre": 10342, "post": 10442, "weight": 0.6},
+    {"pre": 11796, "post": 11374, "weight": 1.4},
+    {"pre": 10001, "post": 10763, "weight": 1.5},
+    {"pre": 10783, "post": 10763, "weight": 1.1},
+    {"pre": 11872, "post": 10805, "weight": 0.7},
+    {"pre": 14502, "post": 11374, "weight": 0.9},
+    {"pre": 10045, "post": 10045, "weight": 0.2},
+    {"pre": 11374, "post": 11374, "weight": 0.2}
+  ]
+}

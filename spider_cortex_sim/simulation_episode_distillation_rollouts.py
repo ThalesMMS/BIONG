@@ -1,6 +1,22 @@
 from __future__ import annotations
 
-from .simulation_episode_shared import *
+import warnings
+from typing import Dict
+
+import numpy as np
+
+from .simulation_episode_shared import (
+    ACTIONS,
+    ACTION_TO_INDEX,
+    DIRECT_POLICY_LOCAL_AFFORDANCE_ACTION_NAMES,
+    DistillationDataset,
+    SpiderBrain,
+    adapt_observation_contracts,
+    direction_action,
+    get_scenario,
+    load_teacher_checkpoint,
+    observation_vectors_from_adapters,
+)
 
 
 class _SimulationEpisodeDistillationRolloutsMixin:
@@ -994,6 +1010,12 @@ class _SimulationEpisodeDistillationRolloutsMixin:
             teacher_brain = self.brain
             teacher_checkpoint_metadata = {}
             teacher_checkpoint_error = str(exc)
+            warnings.warn(
+                f"Frontier teacher checkpoint {checkpoint_dir} could not be loaded "
+                f"({exc}); the student brain is used as the teacher for this rollout.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
         dataset = DistillationDataset(
             teacher_metadata={
                 "source": "checkpoint_direct_policy_post_rest_probe_frontier_teacher",
@@ -1286,19 +1308,19 @@ class _SimulationEpisodeDistillationRolloutsMixin:
         This runs the teacher brain in inference mode across a sequence of episodes (optionally using a named scenario), records per-step observation vectors and teacher outputs, and returns a dataset suitable for supervised distillation of student policies.
         
         Parameters:
-        	teacher_brain (SpiderBrain): Teacher policy/brain providing `act_inference` and `VALENCE_ORDER`.
-        	episodes (int): Number of episodes to collect.
-        	teacher_metadata (Dict[str, object] | None): Optional metadata stored on the returned dataset.
-        	episode_start (int): Base index added to sequential episode indices written into samples.
-        	policy_mode (str): Decision routing mode to use; must be `"normal"` or `"reflex_only"`.
-        	sample (bool): If true, the teacher will sample stochastic actions when available.
-        	scenario_name (str | None): Optional scenario identifier to load per-episode environment setup.
+                teacher_brain (SpiderBrain): Teacher policy/brain providing `act_inference` and `VALENCE_ORDER`.
+                episodes (int): Number of episodes to collect.
+                teacher_metadata (Dict[str, object] | None): Optional metadata stored on the returned dataset.
+                episode_start (int): Base index added to sequential episode indices written into samples.
+                policy_mode (str): Decision routing mode to use; must be `"normal"` or `"reflex_only"`.
+                sample (bool): If true, the teacher will sample stochastic actions when available.
+                scenario_name (str | None): Optional scenario identifier to load per-episode environment setup.
         
         Returns:
-        	DistillationDataset: A dataset populated with per-step samples containing episode and step indices, vectorized observations, teacher action selections, logits, per-module policy outputs, and optional valence scores.
+                DistillationDataset: A dataset populated with per-step samples containing episode and step indices, vectorized observations, teacher action selections, logits, per-module policy outputs, and optional valence scores.
         
         Raises:
-        	ValueError: If `policy_mode` is not `"normal"` or `"reflex_only"`.
+                ValueError: If `policy_mode` is not `"normal"` or `"reflex_only"`.
         """
         if policy_mode not in {"normal", "reflex_only"}:
             raise ValueError(

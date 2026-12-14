@@ -1,6 +1,12 @@
 from __future__ import annotations
 
-from ._catalog_shared import *
+from ._catalog_shared import (
+    B63_BASE_PERIAQUEDUCTAL_ESCAPE_PARAMS, B63_FREEZE_RELEASE_ESCAPE_H48_POLICY_NAME,
+    B63_GENETIC_ESCAPE_SEQUENCE_H48_POLICY_NAME, B63_PERIAQUEDUCTAL_ESCAPE_SEQUENCE_H48_POLICY_NAME,
+    B63_PERIAQUEDUCTAL_ESCAPE_SEQUENCE_H56_POLICY_NAME, B63_SHELTER_VECTOR_SEQUENCE_H48_POLICY_NAME,
+    BSeriesDiagnosticVariantSpec, b_series_diagnostic_variant, build_b_series_diagnostic_configs,
+)
+from ._config_model import BrainAblationConfig, Dict
 
 
 B63_DIAGNOSTIC_VARIANT_SPECS: tuple[BSeriesDiagnosticVariantSpec, ...] = (

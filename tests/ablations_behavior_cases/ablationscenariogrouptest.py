@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import (
+    MULTI_PREDATOR_SCENARIOS, compare_predator_type_ablation_performance, resolve_ablation_scenario_group, unittest,
+)
 
 
 class AblationScenarioGroupTest(unittest.TestCase):

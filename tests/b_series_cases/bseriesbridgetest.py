@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import _bridge_observation, bridge_b_semantic_action, unittest
 
 
 class BSeriesBridgeTest(unittest.TestCase):

@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import (
+    BrainAblationConfig, COARSE_ROLLUP_MODULES, LOCOMOTION_ACTIONS, MODULE_INTERFACE_BY_NAME, ModuleResult,
+    SpiderBrain, SpiderSimulation, _blank_mapping, _build_observation, canonical_ablation_configs, np, unittest,
+)
 
 
 class BrainAblationBehaviorTest(unittest.TestCase):

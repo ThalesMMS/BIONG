@@ -31,7 +31,7 @@ from ..comparison import (
     compare_training_regimes,
 )
 from ..distillation import DistillationConfig
-from ..maps import MAP_TEMPLATE_NAMES
+from ..maps import MAP_TEMPLATE_NAMES, build_map_template
 from ..scenarios import SCENARIO_NAMES
 from ..simulation import (
     EXPERIMENT_OF_RECORD_REGIME,
@@ -127,16 +127,20 @@ def run_cli(args: argparse.Namespace) -> None:
             _argument_error(args, f"{flag_name} must be non-negative.")
     checkpoint_selection_config = _build_checkpoint_selection_config(args)
 
-    budget = resolve_budget(
-        profile=args.budget_profile,
-        episodes=args.episodes,
-        eval_episodes=args.eval_episodes,
-        max_steps=args.max_steps,
-        scenario_episodes=args.scenario_episodes,
-        checkpoint_interval=args.checkpoint_interval,
-        behavior_seeds=args.behavior_seeds,
-        ablation_seeds=args.ablation_seeds,
-    )
+    try:
+        budget = resolve_budget(
+            profile=args.budget_profile,
+            episodes=args.episodes,
+            eval_episodes=args.eval_episodes,
+            max_steps=args.max_steps,
+            scenario_episodes=args.scenario_episodes,
+            checkpoint_interval=args.checkpoint_interval,
+            behavior_seeds=args.behavior_seeds,
+            ablation_seeds=args.ablation_seeds,
+        )
+        build_map_template(args.map_template, width=args.width, height=args.height)
+    except ValueError as exc:
+        _argument_error(args, str(exc))
     if (
         budget.requires_checkpoint_selection
         and args.checkpoint_selection in (None, "none")
@@ -521,30 +525,36 @@ def run_cli(args: argparse.Namespace) -> None:
         )
         return
 
-    sim = SpiderSimulation(
-        width=args.width,
-        height=args.height,
-        food_count=args.food_count,
-        day_length=args.day_length,
-        night_length=args.night_length,
-        max_steps=budget.max_steps,
-        seed=args.seed,
-        gamma=args.gamma,
-        module_lr=args.module_lr,
-        motor_lr=args.motor_lr,
-        module_dropout=args.module_dropout,
-        capacity_profile=args.capacity_profile,
-        brain_config=base_brain_config,
-        reward_profile=args.reward_profile,
-        map_template=args.map_template,
-        operational_profile=args.operational_profile,
-        noise_profile=args.noise_profile,
-        budget_profile_name=budget.profile,
-        benchmark_strength=budget.benchmark_strength,
-        budget_summary=budget.to_summary(),
-    )
+    try:
+        sim = SpiderSimulation(
+            width=args.width,
+            height=args.height,
+            food_count=args.food_count,
+            day_length=args.day_length,
+            night_length=args.night_length,
+            max_steps=budget.max_steps,
+            seed=args.seed,
+            gamma=args.gamma,
+            module_lr=args.module_lr,
+            motor_lr=args.motor_lr,
+            module_dropout=args.module_dropout,
+            capacity_profile=args.capacity_profile,
+            brain_config=base_brain_config,
+            reward_profile=args.reward_profile,
+            map_template=args.map_template,
+            operational_profile=args.operational_profile,
+            noise_profile=args.noise_profile,
+            budget_profile_name=budget.profile,
+            benchmark_strength=budget.benchmark_strength,
+            budget_summary=budget.to_summary(),
+        )
+    except ValueError as exc:
+        _argument_error(args, str(exc))
     if args.load_brain:
-        loaded = sim.brain.load(args.load_brain, modules=args.load_modules)
+        try:
+            loaded = sim.brain.load(args.load_brain, modules=args.load_modules)
+        except (FileNotFoundError, KeyError, ValueError) as exc:
+            _argument_error(args, f"--load-brain: {exc}")
         print(f"Loaded modules: {loaded}")
 
     behavior_rows = []

@@ -1,10 +1,18 @@
 from __future__ import annotations
 
-from .learning_shared import *
+from .learning_shared import (
+    ACTION_TO_INDEX, AFFORDANCE_GEOMETRY_TARGET_NAMES, AFFORDANCE_SHELTER_COLUMN_NAMES,
+    AFFORDANCE_SHELTER_POSITION_NAMES, AFFORDANCE_SHELTER_ROLE_NAMES, B_SEMANTIC_ACTIONS, B_SERIES_POLICY_NAME,
+    BrainStep, Dict, OPTION_NAMES, PHASE_LABELS, cross_entropy_loss, np, one_hot, softmax,
+)
 
 
 class _BrainLearningLearnMixin:
-    def learn(self, decision: BrainStep, reward: float, next_observation: Dict[str, np.ndarray], done: bool) -> Dict[str, object]:
+    def learn(
+        self, decision: BrainStep, reward: float,
+        next_observation: Dict[str, np.ndarray], done: bool,
+        *, terminated: bool | None = None, motor_pair_gradient: np.ndarray | None = None,
+    ) -> Dict[str, object]:
         """
         Perform a TD policy-gradient training step that updates value, policy (module proposals or monolithic), motor cortex, and optional arbitration parameters.
         
@@ -15,7 +23,9 @@ class _BrainLearningLearnMixin:
             reward (float): Observed scalar reward following the decision.
             next_observation (Dict[str, np.ndarray]): Observation after the action used to estimate the next state's value (ignored if done is True).
             done (bool): Whether the episode terminated after the action; if True the next-state value is treated as 0.0.
-        
+            terminated (bool | None): For MaleCNS, actual world death independently of a rollout horizon. Omitting it retains the legacy meaning of done.
+            motor_pair_gradient: Optional training-only preference gradient for A0 motor logits.
+
         Returns:
             Dict[str, object]: Training diagnostics including (at minimum):
                 - "reward": provided reward.
@@ -29,6 +39,11 @@ class _BrainLearningLearnMixin:
                 - credit diagnostics ("credit_strategy", "module_credit_weights", "counterfactual_credit_weights").
                 - "module_gradient_norms": per-module gradient L2 norms (or monolithic entry).
         """
+        experimental_policy = getattr(self, "_experimental_connectome_policy", None)
+        if experimental_policy is not None:
+            return experimental_policy.learn(
+                decision, reward, next_observation, done, terminated=terminated,
+            )
         if decision.policy_mode != "normal":
             raise ValueError(
                 "learn() only supports decisions produced with policy_mode='normal'."
@@ -169,6 +184,8 @@ class _BrainLearningLearnMixin:
                     "True monolithic network unavailable for the configured architecture."
                 )
             effective_credit_strategy = "broadcast"
+            if motor_pair_gradient is not None:
+                grad_policy_logits += motor_pair_gradient
             value_grad = decision.value - td_target
             module_credit_weights = {self.TRUE_MONOLITHIC_POLICY_NAME: 1.0}
             entropy = -float(np.sum(decision.policy * np.log(decision.policy + 1e-8)))

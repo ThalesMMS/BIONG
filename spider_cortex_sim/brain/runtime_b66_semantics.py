@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .runtime_shared import *
+from .runtime_shared import B66_IMMUNE_MALAISE_SELECTION_SOURCE, Dict, np
 
 
 class _BrainRuntimePart8cMixin:

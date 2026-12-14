@@ -217,6 +217,10 @@ class WorldDynamicsMixin:
                 stage_name = getattr(descriptor, "name", None)
                 if not stage_name:
                     stage_name = getattr(descriptor, "stage_name", repr(descriptor))
-                exc.add_note(f"Tick stage {stage_name!r} failed.")
+                note = f"Tick stage {stage_name!r} failed."
+                if hasattr(exc, "add_note"):
+                    exc.add_note(note)
+                else:  # Python 3.10: BaseException.add_note is 3.11+.
+                    exc.__notes__ = [*getattr(exc, "__notes__", []), note]
                 raise
         return tick_stages.finalize_step(self, context)

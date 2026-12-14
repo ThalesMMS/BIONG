@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ._config_model import *
+from ._config_model import BrainAblationConfig, Mapping, Sequence, architecture_description, resolve_capacity_profile
 
 
 def brain_ablation_config_to_summary(self) -> dict[str, object]:

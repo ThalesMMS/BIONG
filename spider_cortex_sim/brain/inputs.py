@@ -36,8 +36,13 @@ class BrainInputMixin:
         
         If a module bank is present, delegates to its reset_hidden_states(); otherwise this is a no-op.
         """
+        experimental_policy = getattr(self, "_experimental_connectome_policy", None)
+        if experimental_policy is not None:
+            experimental_policy.reset()
         if self.module_bank is not None:
             self.module_bank.reset_hidden_states()
+        if hasattr(self, "reset_runtime_rest_contract_state"):
+            self.reset_runtime_rest_contract_state()
         if self.true_monolithic_policy is not None and hasattr(
             self.true_monolithic_policy,
             "reset_hidden_state",

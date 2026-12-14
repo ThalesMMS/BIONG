@@ -1,6 +1,10 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import (
+    BrainAblationConfig, DIRECT_POLICY_LOCAL_AFFORDANCE_INPUT_DIM, DIRECT_POLICY_LOCAL_GEODESIC_INPUT_DIM,
+    DIRECT_POLICY_LOCAL_SPATIAL_INPUT_DIM, DIRECT_POLICY_LOCAL_TRANSITION_INPUT_DIM,
+    DIRECT_POLICY_LOCAL_TRANSITION_ROLLOUT_INPUT_DIM, MODULE_INTERFACES, SpiderBrain, _build_observation, unittest,
+)
 
 from spider_cortex_sim.direct_policy_capabilities import (
     DirectPolicyCapabilities,

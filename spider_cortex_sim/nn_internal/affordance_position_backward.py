@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from .affordance_geometry import *
+from .proposal import OptionAffordancePositionFeedbackCache
+from .shared import Array, _clip_grad_logits, np, one_hot
 
 
 class _RecurrentOptionAffordancePositionBackwardMixin:
@@ -99,7 +100,6 @@ class _RecurrentOptionAffordancePositionBackwardMixin:
         h_prev = self.cache.h_prev
         h_new = self.cache.h_new
         decoder_hidden = self.cache.decoder_hidden
-        decoder_hidden_pre = self.cache.decoder_hidden_pre
         policy_core = (
             self.cache.action_token_state
             if self.option_action_token_decoder

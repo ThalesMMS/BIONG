@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import resolve_ablation_configs, unittest
 
 
 class BSeriesActionSpaceTestPart2(unittest.TestCase):

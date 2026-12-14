@@ -1,6 +1,10 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import (
+    BrainAblationConfig, DIRECT_POLICY_LOCAL_AFFORDANCE_INPUT_DIM, DIRECT_POLICY_LOCAL_SPATIAL_INPUT_DIM,
+    DIRECT_POLICY_LOCAL_TRANSITION_INPUT_DIM, LOCOMOTION_ACTIONS, MODULE_INTERFACES, OPTION_NAMES,
+    RecurrentOptionAffordancePositionFeedbackTrueMonolithicNetwork, SpiderBrain, _build_observation, np, unittest,
+)
 from .corticalmodulebankrecurrentmodulestest_helpers import CorticalModuleBankRecurrentModulesTestHelpers
 
 

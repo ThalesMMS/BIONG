@@ -1,6 +1,23 @@
 from __future__ import annotations
 
-from .simulation_episode_shared import *
+import math
+from dataclasses import replace
+from typing import Dict, List
+
+from .simulation_episode_shared import (
+    ACTIONS,
+    EpisodeMetricAccumulator,
+    EpisodeStats,
+    OPTION_NAMES,
+    PHASE_TO_INDEX,
+    PREDATOR_STATES,
+    REWARD_COMPONENT_NAMES,
+    adapt_observation_contracts,
+    derive_phase_target,
+    get_scenario,
+    jsonify_observation,
+    observation_vectors_from_adapters,
+)
 from .simulation_episode_b_series_trace import append_b_series_trace_fields
 from .simulation_episode_debug_trace import build_debug_trace_payload
 from .direct_policy_capabilities import get_direct_policy_capabilities
@@ -10,6 +27,8 @@ from .simulation_episode_metrics_trace import _SimulationEpisodeMetricsTraceMixi
 
 
 class SimulationEpisodeMixin(_SimulationEpisodeTeacherTargetsMixin, _SimulationEpisodeDistillationRolloutsMixin, _SimulationEpisodeMetricsTraceMixin):
+    motor_pair_probe = None
+
     def run_episode(
         self,
         episode_index: int,
@@ -79,6 +98,10 @@ class SimulationEpisodeMixin(_SimulationEpisodeTeacherTargetsMixin, _SimulationE
             predator_states=PREDATOR_STATES,
         )
         self._reset_direct_policy_handoff_teacher_state()
+
+        probe = self.motor_pair_probe if training else None
+        if probe is not None:
+            probe.begin_episode(self.brain)
 
         for step in range(episode_max_steps):
             self.bus.set_tick(step)
@@ -217,6 +240,8 @@ class SimulationEpisodeMixin(_SimulationEpisodeTeacherTargetsMixin, _SimulationE
                         else OPTION_NAMES[int(teacher_option_target_idx)]
                     )
             metrics.record_decision(decision)
+            if probe is not None:
+                pair_gradient = probe.gradient(self, decision, observation["meta"], step, episode_max_steps - step)
             predator_state_before = self.world.lizard.mode
             next_observation, reward, done, info = self.world.step(decision.action_idx)
             next_state_snapshot = self.world.state_dict()
@@ -241,11 +266,22 @@ class SimulationEpisodeMixin(_SimulationEpisodeTeacherTargetsMixin, _SimulationE
             )
             learn_stats: Dict[str, object] = {}
             if training:
+                experimental_connectome = getattr(self.brain, "_experimental_connectome_policy", None)
+                learning_terminal = done or (
+                    experimental_connectome is not None
+                    and step + 1 >= episode_max_steps
+                )
+                learning_context = {"terminated": bool(done)} if experimental_connectome is not None else {}
+                if probe is not None:
+                    probe.observe(current_state_snapshot, next_state_snapshot, info)
+                    if pair_gradient is not None:
+                        learning_context["motor_pair_gradient"] = pair_gradient
                 learn_stats = self.brain.learn(
                     decision,
                     reward,
                     next_brain_observation,
-                    done,
+                    learning_terminal,
+                    **learning_context,
                 )
                 if decision.arbitration_decision is not None:
                     decision.arbitration_decision = replace(
@@ -347,6 +383,18 @@ class SimulationEpisodeMixin(_SimulationEpisodeTeacherTargetsMixin, _SimulationE
 
             if done:
                 break
+
+        if training:
+            non_finite = {
+                name: norm
+                for name, norm in self.brain.parameter_norms().items()
+                if not math.isfinite(norm)
+            }
+            if non_finite:
+                raise FloatingPointError(
+                    f"Training diverged in episode {episode_index}: non-finite "
+                    f"parameters in {sorted(non_finite)} (parameter norms {non_finite})."
+                )
 
         state = self.world.state
         stats = metrics.finalize(

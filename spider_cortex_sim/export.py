@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import csv
 import json
+import math
+import os
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import IO, Any, Dict, Iterator, List
 
 from .curriculum import CURRICULUM_COLUMNS
 
@@ -88,21 +91,51 @@ def compact_behavior_payload(payload: Dict[str, object]) -> Dict[str, object]:
     return compact
 
 
-def save_summary(summary: Dict[str, object], path: str | Path) -> None:
-    """Write the simulation summary to a file as pretty-printed JSON."""
+@contextmanager
+def atomic_open(path: str | Path, mode: str = "w", **kwargs: Any) -> Iterator[IO[Any]]:
+    """
+    Open a temporary sibling of `path` for writing and move it over `path` on success.
+
+    Readers never see a partially written file: if the block raises, the
+    temporary file is removed and any existing file at `path` is left intact.
+    """
     path = Path(path)
-    path.write_text(
-        json.dumps(jsonify(summary), indent=2, ensure_ascii=False),
-        encoding="utf-8",
-    )
+    tmp_path = path.with_name(f"{path.name}.tmp")
+    try:
+        with tmp_path.open(mode, **kwargs) as fh:
+            yield fh
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, path)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def _strict_json(value: Any) -> Any:
+    """Replace non-finite floats in jsonified data with None (JSON null)."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _strict_json(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_strict_json(item) for item in value]
+    return value
+
+
+def save_summary(summary: Dict[str, object], path: str | Path) -> None:
+    """Write the simulation summary to a file as pretty-printed strict JSON (NaN/Inf become null)."""
+    with atomic_open(path, "w", encoding="utf-8") as fh:
+        fh.write(
+            json.dumps(_strict_json(jsonify(summary)), indent=2, ensure_ascii=False, allow_nan=False)
+        )
 
 
 def save_trace(trace: List[Dict[str, object]], path: str | Path) -> None:
-    """Write a trace to a file as one JSON object per line."""
-    path = Path(path)
-    with path.open("w", encoding="utf-8") as fh:
+    """Write a trace to a file as one strict JSON object per line (NaN/Inf become null)."""
+    with atomic_open(path, "w", encoding="utf-8") as fh:
         for item in trace:
-            fh.write(json.dumps(jsonify(item), ensure_ascii=False) + "\n")
+            fh.write(json.dumps(_strict_json(jsonify(item)), ensure_ascii=False, allow_nan=False) + "\n")
 
 
 def save_behavior_csv(rows: List[Dict[str, object]], path: str | Path) -> None:
@@ -181,7 +214,7 @@ def save_behavior_csv(rows: List[Dict[str, object]], path: str | Path) -> None:
     ]
     extra = sorted({key for row in rows for key in row if key not in preferred})
     fieldnames = preferred + extra
-    with path.open("w", encoding="utf-8", newline="") as fh:
+    with atomic_open(path, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames)
         writer.writeheader()
         for row in rows:

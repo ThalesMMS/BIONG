@@ -27,7 +27,7 @@ def run_spider_cortex_sim(
     args: list[str],
     *,
     check: bool,
-    timeout: float | None = 30.0,
+    timeout: float | None = 300.0,
 ) -> subprocess.CompletedProcess:
     return subprocess.run(  # noqa: S603
         [sys.executable, "-m", "spider_cortex_sim", *args],

@@ -479,6 +479,11 @@ class SpiderBrain(BrainInputMixin, BrainRuntimeMixin, BrainLearningMixin, BrainP
                 min_coverage=self.config.b_transfer_min_coverage,
                 allow_low_coverage=self.config.b_transfer_allow_low_coverage,
             )
+        self._experimental_connectome_policy = None
+        if self.config.name == "malecns_connectome_policy":
+            from .malecns import MaleCNSConnectomePolicy
+
+            self._experimental_connectome_policy = MaleCNSConnectomePolicy.load_default(seed=seed)
 
     def freeze_proposers(
         self,

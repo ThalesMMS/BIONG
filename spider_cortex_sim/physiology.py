@@ -181,9 +181,9 @@ def apply_wakefulness(
     Increase the world's sleep debt based on time of day and contextual flags.
     
     Parameters:
-    	night (bool): If true, add `sleep_debt_night_awake` from the world's reward config; otherwise add `sleep_debt_day_awake`.
-    	exposed (bool): If true, add `night_exposure_debt` from the reward config.
-    	interrupted_rest (bool): If true, add `sleep_debt_interrupt` from the reward config.
+        night (bool): If true, add `sleep_debt_night_awake` from the world's reward config; otherwise add `sleep_debt_day_awake`.
+        exposed (bool): If true, add `night_exposure_debt` from the reward config.
+        interrupted_rest (bool): If true, add `sleep_debt_interrupt` from the reward config.
     """
     cfg = world.reward_config
     world.state.sleep_debt += cfg["sleep_debt_night_awake"] if night else cfg["sleep_debt_day_awake"]

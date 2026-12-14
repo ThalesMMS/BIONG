@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIONG · Comparação MaleCNS</title>
+<style>__CSS__
+body{overflow:auto;height:auto;padding:16px clamp(12px,3vw,54px)}
+header,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:16px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article,fieldset,.line{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+article{min-width:0;--tone:var(--mint)}article+article{--tone:var(--amber)}
+h2{color:var(--tone);margin-bottom:8px}canvas{width:100%;height:clamp(200px,36vh,520px);display:block;border-radius:6px}
+.neurons{display:flex;height:36px;gap:1px;align-items:end;margin:8px 0;background:#0b1419}
+.neurons i{flex:1;min-height:1px;background:var(--tone)}
+.reading{font-variant-numeric:tabular-nums;white-space:pre-line;line-height:1.7}
+.line,fieldset{margin-top:12px}#time{flex:1;min-width:100px}fieldset{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input{border-radius:5px;background:#152329;padding:6px;border:1px solid #35454b}
+#duration{width:65px}#status{color:var(--amber);padding:10px 0}#jump{color:var(--amber)}
+@media(max-width:760px){main{grid-template-columns:1fr}canvas{height:230px}}
+</style>
+<script src="__THREE_CDN__"></script><script src="__ORBIT_CDN__"></script>
+</head>
+<body>
+<header><div><span class="overline">BIONG · MALECNS</span><h1>Comparação de cérebros congelados</h1></div>
+<button id="export">Exportar comparação em JSON</button></header>
+<main></main>
+<div class="line">
+<button id="play" class="primary">Reproduzir</button><button id="step">Avançar</button>
+<label for="time" id="tick">Passo 0</label><input id="time" type="range" min="0" value="0">
+<button id="jump">Primeira divergência</button>
+</div>
+<fieldset><legend>Intervir em B no passo selecionado</legend>
+<select id="mode" aria-label="Intervenção"><option value="action">Trocar ação por um passo</option><option value="mute">Silenciar neurônios</option></select>
+<select id="choice" aria-label="Ação"></select>
+<label id="silence" hidden>IDs <input id="ids" placeholder="IDs separados por vírgula"> por <input id="duration" type="number" value="2" min="1"> passos</label>
+<button id="branch" class="primary">Simular a partir daqui</button><button id="restore">Restaurar B</button>
+</fieldset>
+<div id="status" role="status">Simulando os dois episódios…</div>
+<p class="muted">Os dois episódios usam o mundo e os pesos de abertura. Cada intervenção substitui a anterior. As barras mostram atividade observada por neurônio. Clique em uma barra para selecionar seu ID. Dados de regras auxiliares indisponíveis no MaleCNS.</p>
+<script>const TOKEN=__DATA__;</script><script>__WORLD_JS__</script><script>__UI_JS__</script>
+</body></html>

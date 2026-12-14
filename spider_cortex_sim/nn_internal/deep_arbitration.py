@@ -1,6 +1,10 @@
 from __future__ import annotations
 
-from .affordance_position import *
+from .motor import DeepMotorCache
+from .shared import (
+    Array, Optional, _clip_grad_logits, _coerce_state_array, _parameter_norm_of, _sigmoid, _validate_state_dict,
+    _weight_scale, dataclass, np,
+)
 
 class DeepTrueMonolithicNetwork:
     """Direct policy+value MLP with configurable hidden sizes for diagnostic control."""

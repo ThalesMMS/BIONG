@@ -214,14 +214,14 @@ class WorldNavigationMixin:
         Reinitializes episode RNG channels and the perceptual buffer, resets the simulation tick and spider state, repopulates food, spawns predator entities according to the provided profiles (at least one profile is required), refreshes memory/traces, and returns the observation for tick 0.
         
         Parameters:
-        	seed (int | None): Optional episode seed; if None the instance's configured seed is used.
-        	predator_profiles (Sequence[PredatorProfile] | None): Sequence of predator profiles to spawn for the episode. If None, the previously selected roster is reused; new worlds start with a default single lizard profile. The sequence must contain at least one profile.
+                seed (int | None): Optional episode seed; if None the instance's configured seed is used.
+                predator_profiles (Sequence[PredatorProfile] | None): Sequence of predator profiles to spawn for the episode. If None, the previously selected roster is reused; new worlds start with a default single lizard profile. The sequence must contain at least one profile.
         
         Returns:
-        	initial_observation (Dict[str, object]): Observation dictionary representing the world's state at tick 0.
+                initial_observation (Dict[str, object]): Observation dictionary representing the world's state at tick 0.
         
         Raises:
-        	ValueError: If `predator_profiles` is provided but is empty.
+                ValueError: If `predator_profiles` is provided but is empty.
         """
         resolved_seed = int(seed) if seed is not None else int(self.seed)
         self._reset_rngs(resolved_seed)

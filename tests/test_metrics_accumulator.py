@@ -53,12 +53,12 @@ class EpisodeMetricAccumulatorReflexTest(unittest.TestCase):
         Create a lightweight fake decision object for tests with specified reflex and arbitration fields.
         
         Parameters:
-        	final_reflex_override (bool): Whether the decision's `final_reflex_override` attribute is True.
-        	module_results (list | None): Sequence of module-result-like objects to assign to `module_results`; empty list if None.
-        	arbitration_decision (object | None): Optional arbitration decision object to assign to `arbitration_decision`.
+                final_reflex_override (bool): Whether the decision's `final_reflex_override` attribute is True.
+                module_results (list | None): Sequence of module-result-like objects to assign to `module_results`; empty list if None.
+                arbitration_decision (object | None): Optional arbitration decision object to assign to `arbitration_decision`.
         
         Returns:
-        	decision (object): An object with attributes `final_reflex_override`, `module_results`, and `arbitration_decision`.
+                decision (object): An object with attributes `final_reflex_override`, `module_results`, and `arbitration_decision`.
         """
         class FakeDecision:
             pass

@@ -3312,6 +3312,8 @@ Validated B62 result:
 
 `artifacts/learning_discovery/2026-05-07/verify_goal_acceptance.py` is the current official artifact gate for the A-ladder continuous-survival goal. It is not a B0 legacy reproduction check.
 
+The exact per-row requirements (canonical ecology, zero predator contacts, the ordered post-rest cycle, numeric validity and distinct-seed replication) are stated in [goal_acceptance_contract.md](./goal_acceptance_contract.md).
+
 The verifier currently checks these official ladder levels:
 
 - `true_monolithic_policy`

@@ -2,7 +2,23 @@ from __future__ import annotations
 
 from ..direct_policy_capabilities import get_direct_policy_capabilities
 from ..local_ecology_observation import LocalEcologyObservationAdapter
-from .runtime_shared import *
+from .runtime_shared import (
+    ACTIONS, ACTION_CONTEXT_INTERFACE, ACTION_TO_INDEX, B_SEMANTIC_ACTIONS, B_SEMANTIC_ACTION_TO_INDEX,
+    B_SERIES_POLICY_NAME, BrainStep, Dict, MODULAR_DIRECTION_BIAS_LOGIT, MODULE_INTERFACES, MOTOR_CONTEXT_INTERFACE,
+    MessageBus, ModuleResult, PHASE_LABELS, TRUE_MONOLITHIC_DIRECTION_BIAS_LOGIT,
+    TRUE_MONOLITHIC_SLEEP_REST_BIAS_LOGIT, TRUE_MONOLITHIC_THREAT_ESCAPE_BIAS_LOGIT, apply_priority_gating,
+    apply_reflex_path, arbitration_gate_weight_for, bridge_b_semantic_action, np, one_hot, replace, softmax,
+)
+
+
+def _runtime_helper_policy(logits: np.ndarray, masked_actions: list[str]) -> np.ndarray:
+    if not masked_actions:
+        return softmax(logits)
+    # softmax clips logits to [-20, 20], so sentinel logits cannot enforce a mask.
+    allowed_indices = [ACTION_TO_INDEX[action] for action in ACTIONS if action not in masked_actions]
+    policy = np.zeros_like(logits)
+    policy[allowed_indices] = softmax(logits[allowed_indices])
+    return policy
 
 
 class _BrainRuntimePart10Mixin:
@@ -44,6 +60,16 @@ class _BrainRuntimePart10Mixin:
         if policy_mode == "reflex_only" and not self.config.enable_reflexes:
             raise ValueError(
                 "policy_mode='reflex_only' requires reflexes to be enabled."
+            )
+
+        experimental_policy = getattr(self, "_experimental_connectome_policy", None)
+        if experimental_policy is not None:
+            return experimental_policy.act(
+                observation,
+                bus,
+                sample=sample,
+                policy_mode=policy_mode,
+                training=training,
             )
 
         training_mode = bool(sample if training is None else training)
@@ -1023,32 +1049,85 @@ class _BrainRuntimePart10Mixin:
                 module_name=self.TRUE_MONOLITHIC_POLICY_NAME,
                 action_idx=action_intent_idx,
             )
+            audit = self._helper_audit if not training_mode else None
+            helper_provenance: Dict[str, object] | None = None
+            bias_helpers_enabled = bool(self.config.enable_food_direction_bias)
+            mask_mode_active = self.runtime_helper_mode == "threat_safety_mask"
+            rest_contract_active = self.runtime_rest_contract_mode != "baseline"
             if (
-                self.config.enable_food_direction_bias
+                (bias_helpers_enabled or mask_mode_active or rest_contract_active)
                 and not self.config.direct_policy_owned_option_controller
                 and not training_mode
                 and not sample
             ):
-                bias_action = self._threat_escape_bias_action(observation)
-                if bias_action is None:
+                raw_argmax_action = ACTIONS[int(np.argmax(total_logits_without_reflex))]
+                mask_actions: list[str] = []
+                mask_info: Dict[str, object] = {}
+                mask_forced_choice = False
+                mask_empty_fallback = False
+                if mask_mode_active:
+                    mask_actions, mask_info = self._threat_safety_mask(observation)
+                    allowed = [action for action in ACTIONS if action not in mask_actions]
+                    if not allowed:
+                        mask_empty_fallback = True
+                        mask_actions = []
+                    elif mask_actions:
+                        total_logits = total_logits.copy()
+                        for action in mask_actions:
+                            total_logits[ACTION_TO_INDEX[action]] = -1e9
+                        mask_forced_choice = len(allowed) == 1
+                        policy = _runtime_helper_policy(total_logits, mask_actions)
+                        action_intent_idx = int(np.argmax(policy))
+                        action_intent_without_reflex_idx = action_intent_idx
+                        action_without_reflex_idx = action_intent_idx
+                        motor_action_idx = action_intent_idx
+                        action_center_logits = total_logits.copy()
+                        action_center_policy = policy.copy()
+                        proposal_sum = total_logits.copy()
+                    if mask_actions:
+                        safety_mask_applied = True
+                        safety_masked_actions = list(
+                            dict.fromkeys(list(safety_masked_actions) + list(mask_actions))
+                        )
+                        direct_policy_trace_payload["safety_mask_applied"] = True
+                        direct_policy_trace_payload["safety_masked_actions"] = list(
+                            safety_masked_actions
+                        )
+                    bias_action = None
+                elif bias_helpers_enabled and audit != "no_threat":
+                    bias_action = self._threat_escape_bias_action(observation)
+                else:
+                    bias_action = None
+                if bias_action is None and audit != "no_rest" and (bias_helpers_enabled or rest_contract_active):
                     bias_action = self._sleep_rest_bias_action(observation)
                 if (
                     bias_action is None
+                    and bias_helpers_enabled
+                    and audit != "no_food"
                     and self._true_monolithic_allows_food_direction_bias()
                 ):
                     bias_action = self._food_direction_bias_action(observation)
                 if bias_action is not None:
                     total_logits = total_logits.copy()
-                    threat_bias_action = self._threat_escape_bias_action(observation)
-                    sleep_bias_action = self._sleep_rest_bias_action(observation)
+                    threat_bias_action = (
+                        self._threat_escape_bias_action(observation)
+                        if self.runtime_helper_mode == "bias" and audit != "no_threat"
+                        else None
+                    )
+                    sleep_bias_action = self._sleep_rest_bias_action(observation) if audit != "no_rest" else None
                     if threat_bias_action is not None and bias_action == threat_bias_action:
+                        helper_source = "threat_escape_bias"
                         bias_bonus = TRUE_MONOLITHIC_THREAT_ESCAPE_BIAS_LOGIT
                     elif sleep_bias_action is not None and bias_action == sleep_bias_action:
+                        helper_source = "sleep_rest_bias"
                         bias_bonus = TRUE_MONOLITHIC_SLEEP_REST_BIAS_LOGIT
                     else:
+                        helper_source = "food_direction_bias"
                         bias_bonus = TRUE_MONOLITHIC_DIRECTION_BIAS_LOGIT
+                    if audit == "half":
+                        bias_bonus *= 0.5
                     total_logits[ACTION_TO_INDEX[bias_action]] += bias_bonus
-                    policy = softmax(total_logits)
+                    policy = _runtime_helper_policy(total_logits, mask_actions)
                     action_intent_idx = int(np.argmax(policy))
                     action_intent_without_reflex_idx = action_intent_idx
                     action_without_reflex_idx = action_intent_idx
@@ -1075,10 +1154,47 @@ class _BrainRuntimePart10Mixin:
                         direct_policy_trace_payload["external_override_count"] = int(
                             external_override_count
                         )
+                if (
+                    audit is not None
+                    or self.runtime_helper_mode != "bias"
+                    or self.runtime_rest_contract_mode != "baseline"
+                ):
+                    if bias_action is None:
+                        helper_source = "threat_safety_mask" if mask_actions else "none"
+                    helper_provenance = {
+                        "helper_mode": self.runtime_helper_mode,
+                        "rest_contract_mode": self.runtime_rest_contract_mode,
+                        "helper_applied": bool(bias_action is not None or mask_actions),
+                        "helper_source": helper_source,
+                        "raw_argmax_action": raw_argmax_action,
+                        "selected_action": ACTIONS[motor_action_idx],
+                        "argmax_changed": raw_argmax_action != ACTIONS[motor_action_idx],
+                        "mask_actions": list(mask_actions),
+                        "mask_forced_choice": mask_forced_choice,
+                        "mask_empty_fallback": mask_empty_fallback,
+                        **{f"mask_{key}": value for key, value in mask_info.items()},
+                        "rest_contract": dict(
+                            getattr(self, "_runtime_rest_contract_last", {}) or {}
+                        ),
+                    }
+                    if audit is not None:
+                        helper_provenance["bias_action"] = bias_action
+                    direct_policy_trace_payload["runtime_helper_provenance"] = helper_provenance
             if sample:
                 action_idx = int(self.rng.choice(self.action_dim, p=policy))
             else:
                 action_idx = motor_action_idx
+            if audit is not None:
+                if helper_provenance is None:
+                    # Sampling and helper-free evaluation bypass the bias block.
+                    helper_provenance = {
+                        "helper_applied": False,
+                        "helper_source": "none",
+                        "raw_argmax_action": ACTIONS[int(np.argmax(total_logits_without_reflex))],
+                        "selected_action": ACTIONS[motor_action_idx],
+                    }
+                helper_provenance.update(audit_arm=audit, sample=sample, intended_action=ACTIONS[action_idx])
+                direct_policy_trace_payload["runtime_helper_provenance"] = helper_provenance
             if hasattr(self.true_monolithic_policy, "record_executed_action"):
                 self.true_monolithic_policy.record_executed_action(action_idx)
             motor_override = False

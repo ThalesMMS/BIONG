@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import CorticalModuleBank, LOCOMOTION_ACTIONS, MODULE_NAMES, np, unittest
 
 
 class CorticalModuleBankDisabledModulesTest(unittest.TestCase):

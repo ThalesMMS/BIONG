@@ -359,16 +359,16 @@ def build_predator_type_specialization_summary(
     Compose a predator-type specialization report combining ablation comparisons, per-seed visual-minus-olfactory rows, specialization-score rows, paired deltas against a reference, and per-variant uncertainty aggregates.
     
     Parameters:
-    	variants (Dict[str, Dict[str, object]]): Mapping from variant name to its payload dictionary.
-    	reference_variant (str): Variant name used as the baseline for paired delta calculations.
-    	deltas_vs_reference (Dict[str, object]): Precomputed deltas against the reference used to contextualize ablation comparisons.
+        variants (Dict[str, Dict[str, object]]): Mapping from variant name to its payload dictionary.
+        reference_variant (str): Variant name used as the baseline for paired delta calculations.
+        deltas_vs_reference (Dict[str, object]): Precomputed deltas against the reference used to contextualize ablation comparisons.
     
     Returns:
-    	summary (Dict[str, object]): A dictionary merging the ablation comparison summary with:
-    		- "reference_variant": the provided reference_variant.
-    		- "seed_level": list of seed-level result dictionaries combining visual-minus-olfactory rows, specialization_score rows, and paired delta rows.
-    		- "uncertainty": mapping from variant name to aggregated uncertainty objects for
-    		  "visual_minus_olfactory_success_rate", "visual_minus_olfactory_success_rate_delta", and "specialization_score".
+        summary (Dict[str, object]): A dictionary merging the ablation comparison summary with:
+                - "reference_variant": the provided reference_variant.
+                - "seed_level": list of seed-level result dictionaries combining visual-minus-olfactory rows, specialization_score rows, and paired delta rows.
+                - "uncertainty": mapping from variant name to aggregated uncertainty objects for
+                  "visual_minus_olfactory_success_rate", "visual_minus_olfactory_success_rate_delta", and "specialization_score".
     """
     comparison_summary = compare_predator_type_ablation_performance(
         {

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Mapping
 
@@ -54,7 +54,9 @@ class BSeriesSemanticProgressionDescriptor:
     effective_level: str | None = None
     policy_names: frozenset[str] = frozenset()
     b_mode: str | None = None
-    effective_level_by_source: Mapping[str, str] = MappingProxyType({})
+    effective_level_by_source: Mapping[str, str] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
     updates_temporal_threat_trace: bool = True
 
     def matches(self, *, b_level: int, config_name: str, b_mode: str) -> bool:

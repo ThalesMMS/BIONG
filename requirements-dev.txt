@@ -1,0 +1,5 @@
+# Developer-only tools. Runtime dependencies live in requirements.txt.
+-r requirements.txt
+pytest
+pytest-xdist
+ruff

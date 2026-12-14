@@ -1,6 +1,19 @@
 from __future__ import annotations
 
-from .affordance_geometry import *
+from .shared import (
+    ACTION_TO_INDEX, AFFORDANCE_GEOMETRY_TARGET_NAMES, AFFORDANCE_SHELTER_POSITION_NAMES, Array,
+    DIRECT_POLICY_LOCAL_AFFORDANCE_ACTION_NAMES, OPTION_NAMES, OPTION_TO_INDEX, _ALERT_OLFACTORY_PREDATOR_THREAT_IDX,
+    _ALERT_PREDATOR_CERTAINTY_IDX, _ALERT_PREDATOR_MOTION_SALIENCE_IDX, _ALERT_PREDATOR_SMELL_STRENGTH_IDX,
+    _ALERT_PREDATOR_TRACE_STRENGTH_IDX, _ALERT_PREDATOR_VISIBLE_IDX, _ALERT_RECENT_CONTACT_IDX,
+    _ALERT_RECENT_PAIN_IDX, _ALERT_VISUAL_PREDATOR_THREAT_IDX, _DEEP_SHELTER_POSITION_INDICES,
+    _ENTRANCE_POSITION_INDICES, _GEOMETRY_DEEPEN_INDEX, _GEOMETRY_OUTSIDE_INDEX, _HUNGER_FOOD_CERTAINTY_IDX,
+    _HUNGER_FOOD_DX_IDX, _HUNGER_FOOD_DY_IDX, _HUNGER_FOOD_MEMORY_AGE_IDX, _HUNGER_FOOD_MEMORY_DX_IDX,
+    _HUNGER_FOOD_MEMORY_DY_IDX, _HUNGER_FOOD_SMELL_DX_IDX, _HUNGER_FOOD_SMELL_DY_IDX, _HUNGER_FOOD_SMELL_STRENGTH_IDX,
+    _HUNGER_FOOD_VISIBLE_IDX, _INSIDE_SHELTER_POSITION_INDICES, _LOCAL_ACTION_TO_POLICY_INDEX,
+    _OUTSIDE_POSITION_INDEX, _POLICY_ORIENTATION_ACTION_INDICES, _SLEEP_DEBT_IDX, _SLEEP_FATIGUE_IDX,
+    _SLEEP_HUNGER_IDX, _SLEEP_NIGHT_IDX, _SLEEP_ON_SHELTER_IDX, _SLEEP_PHASE_LEVEL_IDX, _SLEEP_REST_STREAK_IDX,
+    _SLEEP_SHELTER_MEMORY_AGE_IDX, _SLEEP_SHELTER_ROLE_LEVEL_IDX, np,
+)
 
 
 class _RecurrentOptionAffordancePositionGatingMixin:
@@ -417,16 +430,10 @@ class _RecurrentOptionAffordancePositionGatingMixin:
             if not self.executive_post_exit_food_guidance:
                 return None, None
             if signals["food_visible"] > 0.1 and signals["food_certainty"] > 0.1:
-                dx = signals["food_dx"]
-                dy = signals["food_dy"]
                 source = "visible"
             elif signals["food_smell_strength"] > 0.1:
-                dx = signals["food_smell_dx"]
-                dy = signals["food_smell_dy"]
                 source = "smell"
             elif signals["food_memory_age"] < 0.75:
-                dx = signals["food_memory_dx"]
-                dy = signals["food_memory_dy"]
                 source = "memory"
             else:
                 return None, None

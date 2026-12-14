@@ -24,6 +24,9 @@ from .world_types import PerceptTrace
 
 from .perception_targets import NO_TARGET_DISTANCE, PerceivedTarget, VisibilityZone
 
+if TYPE_CHECKING:
+    from .world import SpiderWorld
+
 def _clip_signed(value: float) -> float:
     """
     Clip a numeric value to the range [-1.0, 1.0].

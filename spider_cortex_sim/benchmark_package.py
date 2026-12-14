@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .export import atomic_open
 from .offline_analysis import (
     build_aggregate_benchmark_tables,
     build_capacity_sweep_tables,
@@ -416,7 +417,7 @@ def _write_seed_level_rows(
     rows: Sequence[Mapping[str, object]],
 ) -> None:
     fieldnames = ("source_path", "metric_name", "seed", "value", "condition", "scenario")
-    with path.open("w", encoding="utf-8", newline="") as fh:
+    with atomic_open(path, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames)
         writer.writeheader()
         for row in rows:
@@ -446,7 +447,7 @@ def _write_behavior_rows(
             for key in row.keys()
         }
     )
-    with path.open("w", encoding="utf-8", newline="") as fh:
+    with atomic_open(path, "w", encoding="utf-8", newline="") as fh:
         if not fieldnames:
             fh.write("")
             return

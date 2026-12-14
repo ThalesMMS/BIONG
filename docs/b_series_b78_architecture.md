@@ -33,18 +33,31 @@ Conteudo do backup:
 
 | Arquivo | Papel | SHA-256 |
 | --- | --- | --- |
-| `repo-ff00c81.bundle` | Bundle Git completo do snapshot preservado | `4b7ed90b002bfb5d4c1a535aed403592512aadf1e77f05b318e82a4368055f7d` |
 | `b78-best-checkpoint.tar.gz` | Checkpoint B78 `best` e reports associados | `aa845b000ddbb383548031f1335e8be6b8d9955e66581b66ec8db23fdadc46f8` |
-| `MANIFEST.txt` | Manifesto humano do backup | `20012aebdbf961b5b3dae1f3534b6f31bb27869d36103c836bc63117acd08540` |
-| `SHA256SUMS` | Hashes verificaveis do backup | `d8677cbaca31eb064c89411dd6b48101d3c4e333c0eae0409f8a5c3970297cf4` |
+| `MANIFEST.txt` | Manifesto humano do backup | `cff7734f153d39a23b55c490ac652e439a9ecc3c1c99ddc7115cc80456249597` |
+| `SHA256SUMS` | Hashes verificaveis do backup | `a5e5460bda6d39ec9fcd6202acac0f7e915aed9590c51e31739dbda5902cd511` |
+
+O bundle `repo-ff00c81.bundle` (SHA-256
+`4b7ed90b002bfb5d4c1a535aed403592512aadf1e77f05b318e82a4368055f7d`) foi
+removido da arvore: o commit `ff00c81` faz parte do historico publicado da
+`main`, entao o bundle era redundante. Ele continua disponivel no historico
+git (inclusive a tag anotada `backup/b78-best-2026-06-05`).
 
 Restauracao esperada:
 
 ```bash
-git clone backups/2026-06-05-b78-best-ff00c81/repo-ff00c81.bundle restored-biong-b78
-tar -xzf backups/2026-06-05-b78-best-ff00c81/b78-best-checkpoint.tar.gz -C restored-biong-b78
+git clone https://github.com/ThalesMMS/BIONG-dev restored-biong-b78
 cd restored-biong-b78
+cp backups/2026-06-05-b78-best-ff00c81/b78-best-checkpoint.tar.gz ..
 git checkout ff00c81
+tar -xzf ../b78-best-checkpoint.tar.gz -C .
+```
+
+Para recuperar o bundle original a partir do historico:
+
+```bash
+BUNDLE=backups/2026-06-05-b78-best-ff00c81/repo-ff00c81.bundle
+git show "$(git log -1 --format=%H -- "$BUNDLE")^:$BUNDLE" > repo-ff00c81.bundle
 ```
 
 O tar do checkpoint preserva os caminhos `artifacts/...`, portanto deve ser

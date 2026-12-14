@@ -26,7 +26,6 @@ COLOR_GRID = (160, 175, 140)
 COLOR_GRID_NIGHT = (50, 50, 80)
 COLOR_GROUND = (225, 235, 210)
 COLOR_GROUND_NIGHT = (40, 40, 70)
-COLOR_SHELTER = (160, 130, 90)
 COLOR_SHELTER_NIGHT = (90, 70, 50)
 COLOR_SHELTER_ENTRANCE = (176, 138, 92)
 COLOR_SHELTER_INTERIOR = (144, 110, 76)
@@ -348,7 +347,6 @@ class Renderer:
         nt = self._night_t()
         bg = _lerp_color(COLOR_BG_DAY, COLOR_BG_NIGHT, nt)
         ground = _lerp_color(COLOR_GROUND, COLOR_GROUND_NIGHT, nt)
-        shelter_c = _lerp_color(COLOR_SHELTER, COLOR_SHELTER_NIGHT, nt)
         grid_c = _lerp_color(COLOR_GRID, COLOR_GRID_NIGHT, nt)
 
         cell = self.controller.cell_size

@@ -1,6 +1,12 @@
 from __future__ import annotations
 
-from ._catalog_shared import *
+from ._catalog_shared import (
+    B67_BASE_GLIAL_ENERGY_PARAMS, B67_FATIGUE_AWARE_RELEASE_H48_POLICY_NAME, B67_GENETIC_GLIAL_ENERGY_H48_POLICY_NAME,
+    B67_GLIAL_ENERGY_GATE_H48_POLICY_NAME, B67_GLIAL_ENERGY_GATE_H56_POLICY_NAME,
+    B67_LACTATE_RECOVERY_SUPPORT_H48_POLICY_NAME, BSeriesDiagnosticVariantSpec, b_series_diagnostic_variant,
+    build_b_series_diagnostic_configs,
+)
+from ._config_model import BrainAblationConfig, Dict
 
 
 B67_DIAGNOSTIC_VARIANT_SPECS: tuple[BSeriesDiagnosticVariantSpec, ...] = (

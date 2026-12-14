@@ -71,10 +71,10 @@ def _seed_key(value: object) -> str | None:
     Normalize a seed identifier into a string key or None.
     
     Parameters:
-    	value (object): Seed identifier to normalize. If `None` or an empty string, it is treated as missing.
+        value (object): Seed identifier to normalize. If `None` or an empty string, it is treated as missing.
     
     Returns:
-    	seed_key (str | None): String representation of `value`, or `None` when `value` is `None` or `""`.
+        seed_key (str | None): String representation of `value`, or `None` when `value` is `None` or `""`.
     """
     if value in (None, ""):
         return None
@@ -121,10 +121,10 @@ def _values_from_seed_items(items: Sequence[tuple[str | None, float]]) -> list[f
     Extract numeric values from a sequence of (seed, value) pairs preserving their order.
     
     Parameters:
-    	items (Sequence[tuple[str | None, float]]): Sequence of pairs where the first element is a seed identifier (string or None) and the second is a numeric value.
+        items (Sequence[tuple[str | None, float]]): Sequence of pairs where the first element is a seed identifier (string or None) and the second is a numeric value.
     
     Returns:
-    	list[float]: List of the numeric values extracted from each pair, in the same order as provided.
+        list[float]: List of the numeric values extracted from each pair, in the same order as provided.
     """
     return [value for _seed, value in items]
 
@@ -510,19 +510,19 @@ def _cohens_d_uncertainty_from_seed_values(
     Estimate Cohen's d and its bootstrap confidence interval from two groups of seeded values.
     
     Parameters:
-    	baseline_values (Sequence[object]): Sequence of seed/value entries for the baseline group. Supported entry shapes include mappings with keys `seed` and `value`, 2-element (seed, value) pairs, or raw values (seeds will be treated as None). Values that cannot be coerced to numbers are ignored.
-    	comparison_values (Sequence[object]): Sequence of seed/value entries for the comparison group, using the same accepted shapes as `baseline_values`.
-    	effect_size (object | None): Optional numeric effect-size override to use as the point estimate; if not provided or not coercible to a float, the bootstrap mean is used.
+        baseline_values (Sequence[object]): Sequence of seed/value entries for the baseline group. Supported entry shapes include mappings with keys `seed` and `value`, 2-element (seed, value) pairs, or raw values (seeds will be treated as None). Values that cannot be coerced to numbers are ignored.
+        comparison_values (Sequence[object]): Sequence of seed/value entries for the comparison group, using the same accepted shapes as `baseline_values`.
+        effect_size (object | None): Optional numeric effect-size override to use as the point estimate; if not provided or not coercible to a float, the bootstrap mean is used.
     
     Returns:
-    	details (dict[str, object]): A dictionary containing:
-    		- `mean`: the point estimate (the provided `effect_size` if valid, otherwise the bootstrap mean).
-    		- `ci_lower`, `ci_upper`: bootstrap confidence interval bounds (or `None` if not available).
-    		- `std_error`: bootstrap standard error (or `None` if not available).
-    		- `n_seeds`: the number of paired seeds used (minimum of group sizes).
-    		- `confidence_level`: the confidence level used for the interval.
-    		- `seed_values`: an empty list (placeholder for per-seed bootstrap values).
-    	An empty dict is returned if either group contains no numeric values.
+        details (dict[str, object]): A dictionary containing:
+                - `mean`: the point estimate (the provided `effect_size` if valid, otherwise the bootstrap mean).
+                - `ci_lower`, `ci_upper`: bootstrap confidence interval bounds (or `None` if not available).
+                - `std_error`: bootstrap standard error (or `None` if not available).
+                - `n_seeds`: the number of paired seeds used (minimum of group sizes).
+                - `confidence_level`: the confidence level used for the interval.
+                - `seed_values`: an empty list (placeholder for per-seed bootstrap values).
+        An empty dict is returned if either group contains no numeric values.
     """
     baseline_items = _seed_value_items(baseline_values)
     comparison_items = _seed_value_items(comparison_values)

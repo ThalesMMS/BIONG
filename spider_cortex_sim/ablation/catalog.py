@@ -27,6 +27,7 @@ from ._catalog_diagnostic_b78 import diagnostic_b78_configs
 from ._catalog_diagnostic_direct_core import diagnostic_direct_core_configs
 from ._catalog_diagnostic_direct_teacher_replay import diagnostic_direct_teacher_replay_configs
 from ._catalog_diagnostic_direct_local_branches import diagnostic_direct_local_branches_configs
+from ._catalog_experimental_malecns import experimental_malecns_configs
 
 
 def diagnostic_ablation_configs(
@@ -62,6 +63,7 @@ def diagnostic_ablation_configs(
     configs.update(diagnostic_direct_core_configs(profile_fields))
     configs.update(diagnostic_direct_teacher_replay_configs(profile_fields))
     configs.update(diagnostic_direct_local_branches_configs(profile_fields))
+    configs.update(experimental_malecns_configs(profile_fields))
     return configs
 
 

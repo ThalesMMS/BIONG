@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from .shared import *
-from .constants import *
+from .constants import B6_CORRIDOR_SCENARIO, B76_CORRIDOR_EXPLICIT_DECISIONS
+from .shared import Sequence, result_predator_contacts
 
 from .gates_b1_b6 import trace_uses_only_primitive_actions
 from .gates_b74_requires import b75_basal_thalamic_release_corridor_gate_result

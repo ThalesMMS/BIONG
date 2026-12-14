@@ -138,4 +138,4 @@ globals().update(_namespace)
 __all__ = [name for name in _namespace if not name.startswith("_")]
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_namespace["main"]())

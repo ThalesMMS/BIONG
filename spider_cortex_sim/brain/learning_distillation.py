@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from .learning_shared import *
+from .learning_shared import (
+    ACTION_CONTEXT_INTERFACE, ACTION_TO_INDEX, AFFORDANCE_GEOMETRY_TARGET_NAMES, AFFORDANCE_SHELTER_COLUMN_NAMES,
+    AFFORDANCE_SHELTER_POSITION_NAMES, AFFORDANCE_SHELTER_ROLE_NAMES, BrainStep, Dict, DistillationConfig,
+    DistillationDataset, DistillationLossConfig, DistillationSample, List, ModuleResult, OPTION_NAMES, PHASE_LABELS,
+    cross_entropy_loss, get_direct_policy_capabilities, kl_divergence, np, one_hot, softmax,
+)
 
 
 class _BrainLearningDistillationMixin:

@@ -230,10 +230,10 @@ def _copy_float_mapping(values: Mapping[str, float]) -> dict[str, float]:
     Create a new dictionary from the input mapping with each key converted to `str` and each value converted to `float`.
     
     Parameters:
-    	values (Mapping[str, float]): Mapping of keys and values to copy and coerce.
+        values (Mapping[str, float]): Mapping of keys and values to copy and coerce.
     
     Returns:
-    	dict[str, float]: A new dictionary whose keys are strings and whose values are floats.
+        dict[str, float]: A new dictionary whose keys are strings and whose values are floats.
     """
     return {str(name): float(value) for name, value in values.items()}
 
@@ -554,7 +554,7 @@ class RobustnessMatrixSpec:
         Yields tuples (train_condition, eval_condition) for each combination where train_condition iterates over `self.train_conditions` (outer loop) and eval_condition iterates over `self.eval_conditions` (inner loop).
         
         Returns:
-        	Iterator[tuple[str, str]]: An iterator that yields `(train_condition, eval_condition)` pairs.
+                Iterator[tuple[str, str]]: An iterator that yields `(train_condition, eval_condition)` pairs.
         """
         for train_condition in self.train_conditions:
             for eval_condition in self.eval_conditions:

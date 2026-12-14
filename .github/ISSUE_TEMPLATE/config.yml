@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Support guidance
+    url: https://github.com/ThalesMMS/BIONG-dev/blob/main/SUPPORT.md
+    about: Use this to decide whether to ask a question, report a bug, or propose a research idea.
+  - name: Setup and usage documentation
+    url: https://github.com/ThalesMMS/BIONG-dev/blob/main/README.md
+    about: Start here for installation, CLI usage, tests, and benchmark workflows.

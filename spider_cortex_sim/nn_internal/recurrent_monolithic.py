@@ -570,7 +570,6 @@ class RecurrentEventAttentionTrueMonolithicNetwork:
             )
         grad_policy_logits = _clip_grad_logits(grad_policy_logits, grad_clip)
         grad_value = float(np.clip(grad_value, -grad_clip, grad_clip))
-        x = self.cache.x
         x_aug = self.cache.x_aug
         h_prev = self.cache.h_prev
         h_new = self.cache.h_new

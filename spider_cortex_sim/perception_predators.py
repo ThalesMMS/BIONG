@@ -26,6 +26,9 @@ from .world_types import PerceptTrace
 from .perception_geometry import has_line_of_sight, smell_gradient, visibility_confidence, visible_object, visible_range
 from .perception_targets import DOMINANT_PREDATOR_TYPE_NONE, DOMINANT_PREDATOR_TYPE_OLFACTORY, DOMINANT_PREDATOR_TYPE_VISUAL, HasPosition, NO_TARGET_DISTANCE, PerceivedTarget
 
+if TYPE_CHECKING:
+    from .world import SpiderWorld
+
 def _facade_symbol(name: str, fallback: object) -> object:
     facade = sys.modules.get("spider_cortex_sim.perception")
     if facade is None:

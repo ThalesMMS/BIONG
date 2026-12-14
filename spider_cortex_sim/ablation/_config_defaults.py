@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ._config_model import *
+from ._config_model import BrainAblationConfig, COARSE_ROLLUP_MODULES, CapacityProfile
 
 
 def _arbitration_fields(

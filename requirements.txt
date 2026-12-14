@@ -1,6 +1,8 @@
 # Development baseline dependencies only.
 # Exact benchmark-of-record environments are captured in benchmark packages via
 # pip_freeze.txt and benchmark_manifest.json environment fields.
-defusedxml
-numpy
-pygame-ce
+# Lower bounds are the oldest versions the full test suite was run against
+# (see CONTRIBUTING.md "Tested Dependency Range").
+defusedxml>=0.7
+numpy>=1.26
+pygame-ce>=2.4

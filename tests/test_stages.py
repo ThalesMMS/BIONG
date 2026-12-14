@@ -81,11 +81,11 @@ class StageFunctionTest(unittest.TestCase):
         Create and return a freshly initialized SpiderWorld configured for tests.
         
         Parameters:
-        	seed (int): RNG seed used to initialize and reset the world.
-        	lizard_move_interval (int): Interval controlling lizard movement frequency; large values effectively prevent lizard moves during the test.
+                seed (int): RNG seed used to initialize and reset the world.
+                lizard_move_interval (int): Interval controlling lizard movement frequency; large values effectively prevent lizard moves during the test.
         
         Returns:
-        	world (SpiderWorld): A SpiderWorld instance that has been constructed and reset with the given seed.
+                world (SpiderWorld): A SpiderWorld instance that has been constructed and reset with the given seed.
         """
         world = SpiderWorld(
             seed=seed,

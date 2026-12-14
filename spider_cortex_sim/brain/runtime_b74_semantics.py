@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .runtime_shared import *
+from .runtime_shared import B74_THALAMIC_REBOUND_SELECTION_SOURCE, Dict, np
 
 
 class _BrainRuntimePart8kMixin:

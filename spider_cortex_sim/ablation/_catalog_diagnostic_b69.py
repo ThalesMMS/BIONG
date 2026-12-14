@@ -1,6 +1,12 @@
 from __future__ import annotations
 
-from ._catalog_shared import *
+from ._catalog_shared import (
+    B69_BASE_VESTIBULAR_ORIENTATION_PARAMS, B69_GENETIC_ORIENTATION_GATE_H48_POLICY_NAME,
+    B69_HEADING_STABILITY_PACING_H48_POLICY_NAME, B69_TURN_ERROR_RECOVERY_H48_POLICY_NAME,
+    B69_VESTIBULAR_ORIENTATION_GATE_H48_POLICY_NAME, B69_VESTIBULAR_ORIENTATION_GATE_H56_POLICY_NAME,
+    BSeriesDiagnosticVariantSpec, b_series_diagnostic_variant, build_b_series_diagnostic_configs,
+)
+from ._config_model import BrainAblationConfig, Dict
 
 
 B69_DIAGNOSTIC_VARIANT_SPECS: tuple[BSeriesDiagnosticVariantSpec, ...] = (

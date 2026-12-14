@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from ._catalog_shared import *
+from ._catalog_shared import _arbitration_fields
+from ._config_defaults import default_brain_config
+from ._config_model import (
+    A4_FINE_MODULES, BrainAblationConfig, COARSE_ROLLUP_MODULES, CapacityProfile, Dict, MONOLITHIC_POLICY_NAME,
+    TRUE_MONOLITHIC_POLICY_NAME,
+)
 
 def canonical_ablation_configs(
     *,

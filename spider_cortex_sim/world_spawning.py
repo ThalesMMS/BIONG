@@ -108,7 +108,10 @@ class WorldSpawningMixin:
                 )
             ]
         if not filtered:
-            raise ValueError("Could not find a spawn cell satisfying predator spacing constraints.")
+            raise ValueError(
+                "Could not find a spawn cell satisfying predator spacing constraints "
+                f"on a {self.width}x{self.height} {self.map_template_name!r} map."
+            )
         idx = int(self.spawn_rng.integers(0, len(filtered)))
         return filtered[idx]
 

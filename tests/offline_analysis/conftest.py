@@ -11,8 +11,8 @@ from spider_cortex_sim.reward import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CHECKIN_SUMMARY = REPO_ROOT / "spider_summary.json"
-CHECKIN_TRACE = REPO_ROOT / "spider_trace.jsonl"
+CHECKIN_SUMMARY = REPO_ROOT / "tests" / "fixtures" / "spider_summary.json"
+CHECKIN_TRACE = REPO_ROOT / "tests" / "fixtures" / "spider_trace.jsonl"
 
 SHAPING_GAP_EPSILON = 0.01
 LARGE_SHAPING_GAP = SHAPING_DEPENDENCE_WARNING_THRESHOLD + SHAPING_GAP_EPSILON

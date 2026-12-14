@@ -548,10 +548,10 @@ def build_credit_table(
         Retrieve the summary payload for a named variant from ablation variants or, when the name matches the current run, from the run's evaluation/training blocks.
         
         Parameters:
-        	variant_name (str): The variant identifier to look up.
+                variant_name (str): The variant identifier to look up.
         
         Returns:
-        	The variant's summary mapping if available, otherwise an empty mapping.
+                The variant's summary mapping if available, otherwise an empty mapping.
         """
         ablation_payload = _mapping_or_empty(ablation_variants.get(variant_name))
         if ablation_payload:

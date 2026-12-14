@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import b_series_evolution_module, unittest
 from .bseriesevolutiongatetest_helpers import BSeriesEvolutionGateTestHelpers
 
 

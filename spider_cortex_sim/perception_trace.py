@@ -25,6 +25,9 @@ from .world_types import PerceptTrace
 from .perception_geometry import _compute_target_visibility_zone, _percept_trace_decay, _percept_trace_ttl, has_line_of_sight, trace_strength
 from .perception_targets import PerceivedTarget
 
+if TYPE_CHECKING:
+    from .world import SpiderWorld
+
 def empty_percept_trace() -> PerceptTrace:
     """
     Create a new empty short-lived percept trace slot.

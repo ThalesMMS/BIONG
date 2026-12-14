@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .runtime_shared import *
+from .runtime_shared import TRUE_MONOLITHIC_THREAT_ESCAPE_BIAS_LOGIT
 from .runtime_act_payload import _BrainRuntimeActPayloadMixin
 from .runtime_action_loop import _BrainRuntimePart10Mixin
 from .runtime_b0_b6_semantics import _BrainRuntimePart1Mixin

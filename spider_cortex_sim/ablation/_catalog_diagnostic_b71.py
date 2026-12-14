@@ -1,6 +1,12 @@
 from __future__ import annotations
 
-from ._catalog_shared import *
+from ._catalog_shared import (
+    B71_BASE_TECTAL_ORIENTING_PARAMS, B71_COLLISION_VETO_RECOVERY_H48_POLICY_NAME,
+    B71_GENETIC_TECTAL_ORIENTING_H48_POLICY_NAME, B71_SALIENCE_MAP_PACING_H48_POLICY_NAME,
+    B71_TECTAL_ORIENTING_GATE_H48_POLICY_NAME, B71_TECTAL_ORIENTING_GATE_H56_POLICY_NAME,
+    BSeriesDiagnosticVariantSpec, b_series_diagnostic_variant, build_b_series_diagnostic_configs,
+)
+from ._config_model import BrainAblationConfig, Dict
 
 
 B71_DIAGNOSTIC_VARIANT_SPECS: tuple[BSeriesDiagnosticVariantSpec, ...] = (

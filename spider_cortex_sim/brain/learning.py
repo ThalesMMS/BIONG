@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from .learning_shared import *
 from .learning_continuation import _BrainLearningContinuationMixin
 from .learning_distillation import _BrainLearningDistillationMixin
 from .learning_learn import _BrainLearningLearnMixin

@@ -1,6 +1,12 @@
 from __future__ import annotations
 
-from ._catalog_shared import *
+from ._catalog_shared import (
+    B72_BASE_PULVINAR_ATTENTION_PARAMS, B72_DISTRACTOR_FILTER_PACING_H48_POLICY_NAME,
+    B72_FOCUS_LOCK_RECOVERY_H48_POLICY_NAME, B72_GENETIC_PULVINAR_ATTENTION_H48_POLICY_NAME,
+    B72_PULVINAR_ATTENTION_GATE_H48_POLICY_NAME, B72_PULVINAR_ATTENTION_GATE_H56_POLICY_NAME,
+    BSeriesDiagnosticVariantSpec, b_series_diagnostic_variant, build_b_series_diagnostic_configs,
+)
+from ._config_model import BrainAblationConfig, Dict
 
 
 B72_SOURCE_CHECKPOINT = (

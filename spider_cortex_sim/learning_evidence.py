@@ -121,7 +121,7 @@ def canonical_learning_evidence_condition_names() -> tuple[str, ...]:
     List the canonical learning-evidence condition names in registry order.
     
     Returns:
-    	tuple[str, ...]: Tuple of condition name strings in the order they appear in the canonical registry.
+        tuple[str, ...]: Tuple of condition name strings in the order they appear in the canonical registry.
     """
     return tuple(canonical_learning_evidence_conditions().keys())
 

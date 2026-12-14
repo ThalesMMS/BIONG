@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from ._catalog_shared import *
+from ._catalog_shared import (
+    DirectPolicyDiagnosticVariantSpec, build_direct_policy_diagnostic_configs, direct_policy_diagnostic_variant,
+)
+from ._config_model import BrainAblationConfig, Dict
 
 
 DIRECT_TEACHER_REPLAY_DIAGNOSTIC_VARIANT_SPECS: tuple[DirectPolicyDiagnosticVariantSpec, ...] = (

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from .affordance_geometry import *
+from .proposal import OptionAffordancePositionFeedbackCache
+from .shared import Array, OPTION_NAMES, _sigmoid, np, one_hot, softmax
 
 
 class _RecurrentOptionAffordancePositionForwardMixin:
@@ -148,16 +149,6 @@ class _RecurrentOptionAffordancePositionForwardMixin:
             affordance_feedback
             + transition_prediction_feedback
             + transition_rollout_prediction_feedback
-        )
-        base_policy_logits = np.clip(
-            np.nan_to_num(
-                self.W2_policy @ h_new + self.b2_policy,
-                nan=0.0,
-                posinf=20.0,
-                neginf=-20.0,
-            ),
-            -20.0,
-            20.0,
         )
         option_logits = np.clip(
             np.nan_to_num(

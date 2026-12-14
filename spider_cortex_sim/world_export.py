@@ -70,6 +70,7 @@ class WorldExportMixin:
             {
                 "predator_count": self.predator_count,
                 "predator_positions": [list(pos) for pos in self.predator_positions()],
+                "food_positions": [list(pos) for pos in self.food_positions],
                 "predators": [
                     {
                         "index": idx,

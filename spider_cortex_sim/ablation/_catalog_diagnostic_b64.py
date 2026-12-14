@@ -1,6 +1,12 @@
 from __future__ import annotations
 
-from ._catalog_shared import *
+from ._catalog_shared import (
+    B64_BASE_VAGAL_RECOVERY_PARAMS, B64_GENETIC_RECOVERY_BRAKE_H48_POLICY_NAME,
+    B64_POST_ESCAPE_REST_GATE_H48_POLICY_NAME, B64_SHELTER_RECOVERY_COUPLING_H48_POLICY_NAME,
+    B64_VAGAL_RECOVERY_BRAKE_H48_POLICY_NAME, B64_VAGAL_RECOVERY_BRAKE_H56_POLICY_NAME, BSeriesDiagnosticVariantSpec,
+    b_series_diagnostic_variant, build_b_series_diagnostic_configs,
+)
+from ._config_model import BrainAblationConfig, Dict
 
 
 B64_DIAGNOSTIC_VARIANT_SPECS: tuple[BSeriesDiagnosticVariantSpec, ...] = (

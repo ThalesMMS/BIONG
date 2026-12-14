@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from .shared import *
-from .constants import *
+from .constants import B_SERIES_EVOLUTION_ROOT
+from .shared import Sequence, argparse, json
 
 from .requires_sequences_b1_b5 import (
     run_b1_capacity_sequence,

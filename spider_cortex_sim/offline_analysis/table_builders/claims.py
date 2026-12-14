@@ -30,13 +30,13 @@ def build_claim_test_tables(summary: Mapping[str, object]) -> dict[str, object]:
     Build a table of claim-test uncertainty rows covering reference, comparison, delta, and effect-size roles.
     
     Parameters:
-    	summary (Mapping[str, object]): Evaluation payload containing `behavior_evaluation.claim_tests`.
+        summary (Mapping[str, object]): Evaluation payload containing `behavior_evaluation.claim_tests`.
     
     Returns:
-    	dict: A dictionary with:
-    		- available (bool): True if any claim-test rows were produced.
-    		- claim_results (dict): A table-like mapping containing rows for each claim and role. Each row includes columns such as `claim`, `status`, `passed`, `role`, `condition`, `metric`, `value`, CI fields (`ci_lower`, `ci_upper`, `std_error`, `n_seeds`, `confidence_level`), `cohens_d`, and `effect_magnitude`.
-    		- limitations (list[str]): Human-readable limitation messages when no rows are available.
+        dict: A dictionary with:
+                - available (bool): True if any claim-test rows were produced.
+                - claim_results (dict): A table-like mapping containing rows for each claim and role. Each row includes columns such as `claim`, `status`, `passed`, `role`, `condition`, `metric`, `value`, CI fields (`ci_lower`, `ci_upper`, `std_error`, `n_seeds`, `confidence_level`), `cohens_d`, and `effect_magnitude`.
+                - limitations (list[str]): Human-readable limitation messages when no rows are available.
     """
     behavior_evaluation = _mapping_or_empty(summary.get("behavior_evaluation"))
     claim_payload = _mapping_or_empty(behavior_evaluation.get("claim_tests"))

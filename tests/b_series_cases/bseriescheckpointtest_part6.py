@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import SpiderBrain, _save_b77_olivary_error_source, b_series_evolution_module, tempfile, unittest
 
 
 class BSeriesCheckpointTestPart6(unittest.TestCase):

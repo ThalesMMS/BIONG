@@ -78,7 +78,9 @@ def build_map_template(name: str, *, width: int, height: int) -> MapTemplate:
         "entrance_funnel": _build_entrance_funnel,
     }
     if name not in builders:
-        raise ValueError(f"Mapa desconhecido: {name}")
+        raise ValueError(
+            f"Unknown map template: {name!r}. Available: {', '.join(MAP_TEMPLATE_NAMES)}"
+        )
     return builders[name](width=width, height=height)
 
 
@@ -238,6 +240,10 @@ def _build_central_burrow(*, width: int, height: int) -> MapTemplate:
         for cell in food_spawn
         if cell[0] in {0, width - 1} or cell[1] in {0, height - 1}
     ]
+    if not deep:
+        raise ValueError(
+            f"central_burrow: no deep shelter cells for width={width} height={height}"
+        )
     return MapTemplate(
         name="central_burrow",
         width=width,
@@ -298,6 +304,10 @@ def _build_side_burrow(*, width: int, height: int) -> MapTemplate:
         for cell in food_spawn
         if cell[0] >= max(0, width - 3) or cell[1] in {0, height - 1}
     ]
+    if not deep:
+        raise ValueError(
+            f"side_burrow: no deep shelter cells for width={width} height={height}"
+        )
     return MapTemplate(
         name="side_burrow",
         width=width,

@@ -1,7 +1,22 @@
 from __future__ import annotations
 
+from pathlib import Path
+from typing import Dict
+
+import numpy as np
+
 from .interfaces import ACTION_DELTAS
-from .simulation_episode_shared import *
+from .simulation_episode_shared import (
+    ACTIONS,
+    ACTION_TO_INDEX,
+    AFFORDANCE_GEOMETRY_TARGET_NAMES,
+    AFFORDANCE_SHELTER_COLUMN_TO_INDEX,
+    AFFORDANCE_SHELTER_POSITION_TO_INDEX,
+    AFFORDANCE_SHELTER_ROLE_TO_INDEX,
+    DIRECT_POLICY_LOCAL_AFFORDANCE_ACTION_NAMES,
+    OPTION_TO_INDEX,
+    direction_action,
+)
 
 
 class _SimulationEpisodeTeacherTargetsMixin:
@@ -279,7 +294,6 @@ class _SimulationEpisodeTeacherTargetsMixin:
         current_role = str(current_state.get("shelter_role", "outside"))
         sleep_phase = str(current_state.get("sleep_phase", "AWAKE"))
         current_x = int(current_state.get("x", 0))
-        center_x = self._teacher_center_column()
         sleep_events = int(current_state.get("sleep_events", 0))
         food_memory = current_state.get("food_memory", {})
         if not isinstance(food_memory, dict):

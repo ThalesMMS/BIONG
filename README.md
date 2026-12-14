@@ -71,6 +71,8 @@ deeper inspection.
 - Run claim tests: see [Claim Test Suite](#claim-test-suite)
 - Run ablations or learning-evidence workflows: see [Ablations And Learning Evidence](#ablations-and-learning-evidence) and [docs/ablation_workflow.md](docs/ablation_workflow.md)
 - Diagnose progressive modularity before adding new centers: see [docs/architectural_ladder.md](docs/architectural_ladder.md)
+- Reproduce the [local research runs](docs/experiments.md) on generalization, sleep replay, curiosity, plasticity and population selection.
+- Optional experimental MaleCNS connectome policy, neural 3D HUD, and ecology scene viewer (not official A0): see [docs/malecns_brain.md](docs/malecns_brain.md)
 - Generate an offline analysis bundle: `$PYTHON_BIN -m spider_cortex_sim.offline_analysis --summary spider_summary.json --output-dir ./report/`; see [Offline Analysis](#offline-analysis)
 
 ### Support And Reporting
@@ -261,10 +263,32 @@ Scenario setup code can also assign explicit `LizardState(profile=...)` instance
 
 ## Installation
 
+### Interpreter Selection
+
+Three interpreter concepts are kept separate on purpose:
+
+- **Minimum supported Python: 3.10.** Declared as `requires-python` in
+  `pyproject.toml`. The simulator, CLI, and test suite must keep working on it.
+- **Selected developer Python: 3.12.** Pinned in `.python-version`, which
+  version managers such as `pyenv`, `mise`, and `uv` read automatically. It is
+  the interpreter used for local development and the smoke/test validation
+  below; it is a convenience choice, not a compatibility requirement. Override
+  it with `PYTHON_BIN` if you need to test another supported version.
+- **Exact benchmark-of-record environment.** Captured per benchmark package in
+  `pip_freeze.txt` and the `benchmark_manifest.json` environment fields. Neither
+  `requirements.txt` nor `pyproject.toml` replaces that evidence.
+
+`requirements.txt` lists runtime dependencies; `requirements-dev.txt` adds the
+developer tools (`pytest`, `ruff`) on top of it. `pyproject.toml` holds project
+metadata and tool configuration only; the project is run from a source checkout
+and is not installed as a package.
+
 Create and activate a virtual environment:
 
 ```bash
-export PYTHON_BIN="${PYTHON_BIN:-python3.10}"
+# An existing PYTHON_BIN (for example, from "Start Here") takes precedence;
+# unset it first if you want the pinned 3.12 interpreter selected here.
+export PYTHON_BIN="${PYTHON_BIN:-python3.12}"
 $PYTHON_BIN --version
 $PYTHON_BIN -m venv venv
 source venv/bin/activate
@@ -273,22 +297,37 @@ source venv/bin/activate
 On Windows, use the Python launcher:
 
 ```cmd
-py -3.10 --version
-py -3.10 -m venv venv
+py -3.12 --version
+py -3.12 -m venv venv
 venv\Scripts\activate
 ```
 
-Install dependencies:
+Install runtime dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
+For development (tests plus lint), install the developer set instead:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+Validate a fresh environment with the smoke run and the interface-contract
+tests:
+
+```bash
+$PYTHON_BIN -m spider_cortex_sim --budget-profile smoke --summary spider_summary.json
+$PYTHON_BIN -m unittest tests.test_interfaces tests.test_interfaces_contracts tests.test_interface_contracts_registry tests.test_interface_contracts_observations tests.test_interface_contracts_variants
+```
+
 Notes:
 
-- Python 3.10+ is required for the simulator and CLI entrypoints
-- If your supported interpreter is newer, substitute its versioned command
-  such as `python3.11`
+- Python 3.10+ is required for the simulator and CLI entrypoints; 3.12 is the
+  pinned developer interpreter (see Interpreter Selection above)
+- Any supported interpreter works; substitute its versioned command such as
+  `python3.10` or `python3.11` for `PYTHON_BIN`
 - `numpy` is required
 - `pygame-ce` is optional and only needed for the graphical interface (`--gui`)
 
@@ -723,6 +762,10 @@ Run the full suite:
 ```bash
 $PYTHON_BIN -m unittest discover -s tests -v
 ```
+
+`pytest` is supported as an optional local runner (same tests; `-n 4` runs the
+suite in about a third of the serial time, `-m "not slow"` selects a measured
+fast subset). See [CONTRIBUTING.md](CONTRIBUTING.md#running-tests).
 
 The tests cover:
 

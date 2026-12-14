@@ -1,7 +1,13 @@
 from __future__ import annotations
 
 from ..local_ecology_observation import LocalEcologyObservationAdapter
-from .runtime_shared import *
+from .runtime_shared import (
+    B10_PROSPECTIVE_REPLAY_SELECTION_SOURCE, B11_CONFIDENCE_ARBITER_SELECTION_SOURCE,
+    B12_PREDICTIVE_ATTENTION_SELECTION_SOURCE, B13_LOCAL_SEARCH_SELECTION_SOURCE,
+    B6_FUSED_RISK_RECURRENT_SELECTION_SOURCE, B6_RECURRENT_MEMORY_SELECTION_SOURCE, B6_RISK_CORRIDOR_SELECTION_SOURCE,
+    B7_AFFORDANCE_BUDGET_SELECTION_SOURCE, B8_SPATIAL_AFFORDANCE_SELECTION_SOURCE,
+    B9_WAYPOINT_PLANNER_SELECTION_SOURCE, Dict, np,
+)
 
 
 class _BrainRuntimePart2Mixin:
@@ -83,7 +89,6 @@ class _BrainRuntimePart2Mixin:
         meta = observation.get("meta")
         meta = meta if isinstance(meta, dict) else {}
         hunger = self._b_series_float(hunger_obs, "hunger")
-        health = self._b_series_float(sleep_obs, "health")
         on_food = self._b_series_float(hunger_obs, "on_food") > 0.5 or bool(
             meta.get("on_food", False)
         )

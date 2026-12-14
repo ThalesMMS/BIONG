@@ -5,8 +5,11 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from spider_cortex_sim.curriculum import CURRICULUM_COLUMNS
 from spider_cortex_sim.export import (
+    atomic_open,
     compact_aggregate,
     compact_behavior_payload,
     jsonify,
@@ -44,6 +47,10 @@ NOISE_PROFILE_CONFIG_JSON = json.dumps(
     sort_keys=True,
 )
 LOW_NOISE_PROFILE_CONFIG_JSON = json.dumps(LOW_NOISE_PROFILE.to_summary(), sort_keys=True)
+
+
+def _reject_constant(name: str) -> None:
+    raise ValueError(f"non-standard JSON constant {name}")
 
 
 class JsonifyTest(unittest.TestCase):
@@ -217,6 +224,23 @@ class SaveSummaryTest(unittest.TestCase):
             content = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(content["version"], 2)
 
+    def test_non_finite_floats_are_written_as_null(self) -> None:
+        summary = {
+            "nan": float("nan"),
+            "inf": np.float64("inf"),
+            "nested": {"values": np.array([1.0, -np.inf, np.nan])},
+        }
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "summary.json"
+            save_summary(summary, path)
+            content = json.loads(
+                path.read_text(encoding="utf-8"), parse_constant=_reject_constant
+            )
+        self.assertEqual(
+            content,
+            {"nan": None, "inf": None, "nested": {"values": [1.0, None, None]}},
+        )
+
 
 class SaveTraceTest(unittest.TestCase):
     """Tests for export.save_trace."""
@@ -261,6 +285,16 @@ class SaveTraceTest(unittest.TestCase):
             path_str = str(Path(tmpdir) / "trace.jsonl")
             save_trace([{"x": 1}], path_str)
             self.assertTrue(Path(path_str).exists())
+
+    def test_non_finite_floats_are_written_as_null(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "trace.jsonl"
+            save_trace([{"reward": float("nan")}, {"reward": [float("-inf"), 0.5]}], path)
+            rows = [
+                json.loads(line, parse_constant=_reject_constant)
+                for line in path.read_text(encoding="utf-8").splitlines()
+            ]
+        self.assertEqual(rows, [{"reward": None}, {"reward": [None, 0.5]}])
 
     def test_overwrites_existing_file(self) -> None:
         trace1 = [{"version": 1}]
@@ -647,3 +681,40 @@ class CompactBehaviorPayloadTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AtomicWriteTest(unittest.TestCase):
+    """Interrupted writes leave the previous file intact and no temporary file."""
+
+    def test_atomic_open_keeps_previous_file_on_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "out.txt"
+            path.write_text("previous", encoding="utf-8")
+            with self.assertRaises(RuntimeError):
+                with atomic_open(path, "w", encoding="utf-8") as fh:
+                    fh.write("partial")
+                    raise RuntimeError("interrupted")
+            self.assertEqual(path.read_text(encoding="utf-8"), "previous")
+            self.assertEqual(sorted(p.name for p in Path(tmpdir).iterdir()), ["out.txt"])
+
+    def test_atomic_open_replaces_file_on_success(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "out.txt"
+            path.write_text("previous", encoding="utf-8")
+            with atomic_open(path, "w", encoding="utf-8") as fh:
+                fh.write("new")
+            self.assertEqual(path.read_text(encoding="utf-8"), "new")
+            self.assertEqual(sorted(p.name for p in Path(tmpdir).iterdir()), ["out.txt"])
+
+    def test_interrupted_save_trace_keeps_previous_trace(self) -> None:
+        def interrupted_trace():
+            yield {"step": 0}
+            raise KeyboardInterrupt
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "trace.jsonl"
+            save_trace([{"step": "old"}], path)
+            with self.assertRaises(KeyboardInterrupt):
+                save_trace(interrupted_trace(), path)
+            self.assertEqual(path.read_text(encoding="utf-8"), '{"step": "old"}\n')
+            self.assertEqual(sorted(p.name for p in Path(tmpdir).iterdir()), ["trace.jsonl"])

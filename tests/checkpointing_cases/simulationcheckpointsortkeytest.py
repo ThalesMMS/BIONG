@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .shared import *
+from .shared import CheckpointPenaltyMode, CheckpointSelectionConfig, checkpoint_candidate_sort_key, unittest
 
 
 class SimulationCheckpointSortKeyTest(unittest.TestCase):
